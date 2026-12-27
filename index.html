@@ -181,7 +181,7 @@ function relayout() {
       b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
       box.append(b);
     };
-    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Duplikat"]])
+    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Dobel atas-bawah"]])
       chip(text, sc.mode === m, () => (sc.mode = m));
     pic.onclick = () => jump((sc.a + sc.b) / 2);
     card.append(pic, box);
@@ -311,8 +311,10 @@ async function prepare(v) {
 
 // samakan warna foto lu dengan warna adegan aslinya
 function graded(el, sc, k) {
-  const h = H * 2, c = mk(W * 2, h), x = ctx(c);
-  cover(x, el, 0, 0, W * 2, h, 1);
+  const h = Math.round(H / (sc.mode === "full" ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
+  const iw = el.videoWidth || el.naturalWidth || el.width, ih = el.videoHeight || el.naturalHeight || el.height;
+  const z = Math.max((W * 2) / iw, h / ih); // potongan agak ke atas supaya muka tidak kepotong
+  x.drawImage(el, (W * 2 - iw * z) / 2, (h - ih * z) * 0.35, iw * z, ih * z);
   const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[0].rgb;
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++)
@@ -354,19 +356,24 @@ function draw(t) {
   for (let k = 0; k < (sc.mode === "full" ? 1 : sc.parts); k++) {
     const at = sc.first + Math.min(k, sc.n - 1), el = media.slice(0, at + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
-    const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
+    const cur = small(fc, k, sc.parts);
+    let m = motion(sc.info[k].n, cur.n);
+    if (!k) { // video aslinya lagi dicerminkan?
+      const flip = motion(sc.info[0].n.map((_, i, a) => a[i - (i % 36) + 35 - (i % 36)]), cur.n);
+      sc.flip = flip.e < m.e * 0.7;
+      if (sc.flip) m = flip;
+    }
     const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
     if (!k) sc.pose = q; // zoom dan naik-turun sama, cuma geser samping yang beda
-    const belah = sc.mode !== "full" && sc.parts > 1;
-    m.s = belah ? Math.max(1.1, sc.pose.s) : sc.pose.s;
+    m.s = sc.pose.s;
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
-    const dx = clamp(q.x + (belah ? (k ? 0.04 : -0.04) : 0)), dy = clamp(sc.pose.y);
+    const dx = clamp(q.x), dy = clamp(sc.pose.y);
 
     const key = at + "-" + scenes.indexOf(sc);
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
     g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
-    const zw = w * m.s, zh = h * m.s; // satu foto setinggi layar, dibelah oleh clip
+    const zw = w * m.s, zh = ph * m.s; // foto yang sama, utuh di tiap bagian
     let pic = cache.get(key).c;
     const soft = Math.max(0, 1 - cur.sharp / (sc.info[k].sharp || 1));
     if (soft > 0.25) {
@@ -374,9 +381,10 @@ function draw(t) {
       ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
       pic = tiny;
     }
-    g.drawImage(pic, (w - zw) / 2 + dx * w, (h - zh) / 2 + dy * h, zw, zh);
+    if (sc.flip) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(pic, (w - zw) / 2 + (sc.flip ? -dx : dx) * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    if (sc.flip) { g.scale(-1, 1); g.translate(-w, 0); }
     g.filter = "none";
-    if (belah && k) { g.fillStyle = "#000"; g.fillRect(0, k * ph - h * 0.003, w, h * 0.006); }
     g.fillStyle = "#fff";
     // bingkai cuma dipasang kalau dua sisi berhadapan sama-sama putih dan cukup tebal
     const e = cur.edge.map((v, i) => (v - sc.info[k].edge[i] > 0.05 ? v : 0));
