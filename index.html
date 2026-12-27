@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditKilat: ganti foto, jadi video</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#e9eae6;--paper:#fff;--ink:#111210;--mute:#5d605a;--ac:#ff4a1c}
+@media(prefers-color-scheme:dark){:root{--bg:#111210;--paper:#1b1d19;--ink:#f1f2ec;--mute:#a3a69d}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;padding:20px 18px 48px}
+main{max-width:440px;margin:auto}
+header{font-weight:900;font-stretch:125%;font-size:1.05rem;border-bottom:3px solid var(--ink);padding-bottom:10px}
+header b{color:var(--ac)}
+h1{font-size:clamp(3rem,15vw,4.4rem);font-weight:900;font-stretch:65%;line-height:.92;text-transform:uppercase;margin:28px 0 12px}
+.sub{color:var(--mute)}
+h2{display:flex;justify-content:space-between;font-size:1rem;border-top:1px solid var(--ink);padding-top:10px;margin:32px 0 12px}
+h2 span{color:var(--ac)}
+input[type=file]{display:none}
+input[type=url],select,button,.btn{display:block;width:100%;font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:14px;margin-top:8px;text-align:center;text-decoration:none;cursor:pointer}
+input[type=url]{text-align:left;font-weight:400}
+button.main,a.btn{background:var(--ac);border-color:var(--ac);color:#111210;font-weight:800}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#st{margin-top:14px;padding-left:10px;border-left:4px solid var(--ac);font-weight:600}
+#bar{display:flex;gap:3px;margin-top:14px}
+#bar i{font-style:normal;font-size:.75rem;font-weight:800;background:var(--ink);color:var(--bg);padding:6px 4px;min-width:0;overflow:hidden;white-space:nowrap}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px}
+#slots label{aspect-ratio:1;border-radius:50%;border:2px dashed var(--ink);background:var(--paper) center/cover;display:grid;place-items:center;font-weight:900;font-stretch:65%;font-size:2rem;cursor:pointer}
+canvas{display:block;width:min(100%,280px);margin:0 auto 8px;background:#08041c;border:8px solid var(--ink);border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<header>Edit<b>Kilat</b></header>
+<h1>Ganti foto.<br>Jadi video.</h1>
+<p class="sub">Tempel link template, isi fotonya, unduh hasilnya.</p>
+<h2>Template <span>1</span></h2>
+<input type="url" id="link" placeholder="Link TikTok" aria-label="Link TikTok">
+<button id="scan" class="main">Deteksi adegan</button>
+<label class="btn">Pilih file video<input type="file" id="file" accept="video/*"></label>
+<p id="st" role="status">Mulai dari link atau file video.</p>
+<div id="bar"></div>
+<div id="raw"></div>
+<h2>Foto atau video lu <span>2</span></h2>
+<div id="slots"></div>
+<h2>Hasil <span>3</span></h2>
+<canvas id="cv" width="720" height="1280"></canvas>
+<select id="q" aria-label="Kualitas"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
+<button id="play">Preview</button>
+<button id="make" class="main">Buat video</button>
+<div id="out"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d");
+let media = [], scenes = [], END = 0, song = null;
+const dots = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 2 + 1]);
+let busy = false;
+
+function bubbles(count) {
+  media = Array(count).fill(null);
+  $("slots").replaceChildren();
+  media.forEach((_, i) => {
+  const label = document.createElement("label"), input = document.createElement("input");
+  input.type = "file"; input.accept = "image/*,video/*";
+  label.append(String(i + 1), input);
+  input.onchange = () => {
+    const f = input.files[0];
+    if (!f) return;
+    const video = f.type.startsWith("video");
+    const el = document.createElement(video ? "video" : "img");
+    el.src = URL.createObjectURL(f);
+    const ready = () => {
+      media[i] = el;
+      const t = document.createElement("canvas"); t.width = t.height = 144;
+      cover(t.getContext("2d"), el, 0, 0, 144, 144, 1);
+      label.style.backgroundImage = `url(${t.toDataURL()})`;
+      label.firstChild.textContent = "";
+      draw(scenes[0].a + 1);
+    };
+    if (video) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = ready; el.load(); }
+    else el.onload = ready;
+  };
+  $("slots").append(label);
+});
+}
+
+async function scan(blob) {
+  const v = document.createElement("video");
+  v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
+  await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("Video tidak bisa dibaca.")); v.load(); });
+  const c = document.createElement("canvas"); c.width = 36; c.height = 64;
+  const x = c.getContext("2d", { willReadFrequently: true }), frames = [];
+  for (let t = 0.1; t < Math.min(v.duration, 60); t += 0.2) {
+    await new Promise((ok) => { v.onseeked = ok; v.currentTime = t; });
+    x.drawImage(v, 0, 0, 36, 64);
+    const d = x.getImageData(0, 0, 36, 64).data, f = new Float32Array(2304);
+    let sum = 0, sq = 0, dark = 0;
+    for (let i = 0; i < 2304; i++) {
+      f[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+      sum += f[i]; sq += f[i] * f[i]; if (f[i] < 30) dark++;
+    }
+    const mean = sum / 2304, std = Math.sqrt(Math.max(0, sq / 2304 - mean * mean));
+    frames.push({ t: t - 0.1, f, n: f.map((p) => (p - mean) / (std + 1)), ok: std > 18 && dark < 1383 });
+  }
+  const diff = (a, b) => a.reduce((s, p, i) => s + Math.abs(p - b[i]), 0) / a.length;
+  const segs = [];
+  let ref;
+  frames.forEach((fr, i) => {
+    if (!fr.ok) return;
+    const next = frames[i + 3];
+    if (!ref || (diff(fr.n, ref) > 0.7 && next?.ok && diff(next.n, ref) > 0.7)) {
+      segs.push({ a: fr.t, b: fr.t, list: [] });
+      ref = (next || fr).n;
+    }
+    const s = segs[segs.length - 1];
+    s.b = fr.t + 0.2; s.list.push(fr.f);
+  });
+  const out = [];
+  for (const s of segs) {
+    const prev = out[out.length - 1];
+    if (s.b - s.a >= 1) out.push(s);
+    else if (prev && s.a - prev.b < 0.5) prev.b = s.b;
+  }
+  if (!out.length) throw new Error("Tidak ada adegan foto yang terdeteksi.");
+  let slot = 0;
+  for (const s of out) {
+    const rows = Array.from({ length: 63 }, (_, y) => {
+      const v = s.list.map((f) => { let d = 0; for (let i = 0; i < 36; i++) d += Math.abs(f[(y + 1) * 36 + i] - f[y * 36 + i]); return d / 36; });
+      return v.sort((a, b) => a - b)[v.length >> 1];
+    });
+    const edge = Math.max(...rows.slice(29, 35)), usual = [...rows].sort((a, b) => a - b)[31];
+    s.parts = edge > usual * 1.5 ? 2 : 1;
+    s.first = slot; slot += s.parts; delete s.list;
+  }
+  return { out, slot, end: Math.min(v.duration, out[out.length - 1].b + 1.2) };
+}
+
+async function detect(getBlob) {
+  if (busy) return;
+  busy = true; $("scan").disabled = true;
+  $("st").textContent = "Mendeteksi, tunggu sebentar…";
+  try {
+    const blob = await getBlob(), r = await scan(blob);
+    song = blob; scenes = r.out; END = r.end;
+    bubbles(r.slot);
+    $("bar").replaceChildren(...scenes.map((c, i) => {
+      const seg = Object.assign(document.createElement("i"), { textContent: (i + 1) + " · " + (c.b - c.a).toFixed(1) + "s" });
+      seg.style.flex = c.b - c.a;
+      return seg;
+    }));
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "video-asli.mp4", className: "btn", textContent: "Unduh video tanpa watermark" });
+    $("raw").replaceChildren(link);
+    draw(0);
+    $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${r.slot} bulatan.`;
+  } catch (e) { $("st").textContent = e.message; }
+  busy = false; $("scan").disabled = false;
+}
+$("scan").onclick = () => detect(async () => {
+  const url = $("link").value.match(/https:\/\/\S+/)?.[0];
+  if (!url) throw new Error("Isi link TikTok dulu.");
+  const res = await fetch("/api/tiktok?type=sd&url=" + encodeURIComponent(url));
+  if (!res.ok) throw new Error("Video dari link gagal diambil.");
+  return res.blob();
+});
+$("file").onchange = () => { const f = $("file").files[0]; if (f) detect(async () => f); };
+
+function cover(c, el, x, y, w, h, zoom, dx = 0) {
+  const W = el.videoWidth || el.naturalWidth, H = el.videoHeight || el.naturalHeight;
+  const s = Math.max(w / W, h / H) * zoom;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.drawImage(el, x + (w - W * s) / 2 + dx, y + (h - H * s) / 2, W * s, H * s);
+  c.restore();
+}
+
+function draw(t) {
+  const w = cv.width, h = cv.height;
+  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+  g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h);
+  const sc = scenes.find((s) => t >= s.a && t < s.b);
+  if (sc) {
+    const p = t - sc.a, hit = Math.max(0, 1 - p / 0.6), out = Math.max(0, 1 - (sc.b - t) / 0.3), ph = h / sc.parts;
+    for (let k = 0; k < sc.parts; k++) {
+      const el = media[sc.first + k];
+      if (!el) continue;
+      const zoom = 1.06 + 0.02 * p + 0.25 * hit + 0.3 * out;
+      const dx = (k ? 1 : -1) * w * 0.4 * hit * hit + Math.sin(t * 45) * w * 0.03 * hit;
+      cover(g, el, 0, k * ph, w, ph, zoom, dx);
+      if (hit) { g.globalAlpha = 0.4 * hit; cover(g, el, 0, k * ph, w, ph, zoom, -dx * 1.4); g.globalAlpha = 1; }
+    }
+  }
+  g.globalCompositeOperation = "color"; g.globalAlpha = 0.55; g.fillStyle = "#5b45c9"; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "screen"; g.globalAlpha = 1;
+  const glow = g.createLinearGradient(0, 0, w, h * 0.7);
+  glow.addColorStop(0, "rgba(150,130,255,.45)"); glow.addColorStop(1, "rgba(20,0,70,.15)");
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "source-over";
+  g.fillStyle = "#fff";
+  for (const [x, y, r] of dots) {
+    g.globalAlpha = 0.25 + 0.25 * Math.sin(t * 3 + x * 20);
+    g.beginPath(); g.arc(x * w, ((y - t * 0.02 + 1) % 1) * h, r * w / 720, 0, 7); g.fill();
+  }
+  const flash = Math.max(0, ...scenes.map((s) => s.b).map((c) => 1 - Math.abs(t - c) / 0.35));
+  g.globalAlpha = flash * 0.9; g.fillStyle = "#cfc4ff"; g.fillRect(0, 0, w, h);
+  g.globalAlpha = Math.min(1, Math.max(0, (t - END + 0.8) / 0.8)); g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h);
+  g.globalAlpha = 1;
+}
+
+async function run(record) {
+  if (busy) return;
+  if (!media.length || media.some((m) => !m)) return ($("st").textContent = "Deteksi dulu, lalu isi semua bulatan.");
+  busy = true; $("play").disabled = $("make").disabled = true;
+  const q = record ? Number($("q").value) : 720;
+  cv.width = q; cv.height = q * 16 / 9;
+  const ac = new AudioContext();
+  try {
+    $("st").textContent = "Menyiapkan…";
+    await ac.resume();
+    const buf = await ac.decodeAudioData(await song.arrayBuffer()).catch(() => null);
+    const dest = ac.createMediaStreamDestination();
+    let rec, chunks = [], type;
+    if (record) {
+      const stream = cv.captureStream(30);
+      if (buf) stream.addTrack(dest.stream.getAudioTracks()[0]);
+      type = ["video/mp4", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
+      rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: q > 720 ? 10e6 : 5e6 });
+      rec.ondataavailable = (e) => chunks.push(e.data);
+    }
+    media.forEach((m) => { if (m.play) { m.currentTime = 0; m.play(); } });
+    draw(0);
+    rec?.start();
+    if (buf) {
+      const src = ac.createBufferSource(); src.buffer = buf;
+      src.connect(dest); src.connect(ac.destination); src.start();
+    }
+    $("st").textContent = record ? "Merekam, jangan pindah aplikasi…" : "Preview…";
+    const start = performance.now();
+    await new Promise((done) => {
+      const step = () => {
+        const t = (performance.now() - start) / 1000;
+        draw(t);
+        t < END ? requestAnimationFrame(step) : done();
+      };
+      step();
+    });
+    if (rec) {
+      await new Promise((done) => { rec.onstop = done; rec.stop(); });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(chunks, { type }));
+      a.download = "savetok-template." + (type.includes("mp4") ? "mp4" : "webm");
+      a.className = "btn"; a.textContent = "Unduh video";
+      $("out").replaceChildren(a);
+    }
+    $("st").textContent = record ? "Selesai." : "Preview selesai.";
+  } catch (e) {
+    $("st").textContent = e.message || "Gagal. Coba lagi.";
+  }
+  ac.close();
+  media.forEach((m) => m.pause?.());
+  busy = false; $("play").disabled = $("make").disabled = false;
+}
+$("play").onclick = () => run(false);
+$("make").onclick = () => run(true);
+draw(0);
+</script>
+</body>
+</html>
