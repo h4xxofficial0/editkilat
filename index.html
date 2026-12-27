@@ -618,5 +618,142 @@ $("make").onclick = async () => {
   run(true);
 };
 </script>
+<script>
+// foto mengecil di latar putih: tiru ukuran dan posisinya
+const drawBiasa = draw;
+const kecil = mk(180, 320);
+function kotakPutih() {
+  const x = ctx(kecil); x.drawImage(fc, 0, 0, 180, 320);
+  const d = x.getImageData(0, 0, 180, 320).data;
+  const isi = (c, r) => { const i = (r * 180 + c) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const cari = (jumlah, panjang, cek) => {
+    const ada = [];
+    for (let a = 0; a < jumlah; a++) {
+      let n = 0;
+      for (let b = 0; b < panjang; b++) if (cek(a, b)) n++;
+      if (n > panjang * 0.15) ada.push(a);
+    }
+    return ada.length ? [ada[0], ada[ada.length - 1] + 1] : null;
+  };
+  const lebar = cari(180, 320, isi), tinggi = cari(320, 180, (r, c) => isi(c, r));
+  if (!lebar || !tinggi) return null;
+  const [l, r] = lebar, [t, b] = tinggi;
+  if (!(l > 12 && r < 168 && t > 16 && b < 304)) return null;
+  // kemiringan dibaca dari tepi atas: median kemiringan antar titik
+  const titik = [];
+  for (let c = Math.round(l + (r - l) * 0.3); c < l + (r - l) * 0.7; c++) {
+    let y = t;
+    while (y < b && !isi(c, y)) y++;
+    if (y < b) titik.push([c, y]);
+  }
+  const miring = [], jauh = titik.length >> 1;
+  for (let i = 0; i + jauh < titik.length; i++) miring.push((titik[i + jauh][1] - titik[i][1]) / (titik[i + jauh][0] - titik[i][0]));
+  miring.sort((p, q) => p - q);
+  const tengah = miring.slice(miring.length >> 2, Math.ceil(miring.length * 0.75)); // buang nilai ekstrem
+  let a = tengah.length ? Math.atan(tengah.reduce((n, v) => n + v, 0) / tengah.length) : 0;
+  if (Math.abs(a) < 0.025 || Math.abs(a) > 0.5) a = 0;
+  // ukuran asli persegi sebelum diputar
+  const C = Math.cos(a), S = Math.abs(Math.sin(a)), bw = r - l, bh = b - t, bagi = C * C - S * S;
+  return { x: (l + r) / 360, y: (t + b) / 640, w: (bw * C - bh * S) / bagi / 180, h: (bh * C - bw * S) / bagi / 320, a };
+}
+draw = (waktu) => {
+  drawBiasa(waktu);
+  if (!src || !scenes.length || waktu < scenes[0].a - 0.2) return;
+  const k = kotakPutih();
+  if (!k) return;
+  let n = 0;
+  while (n < scenes.length - 1 && waktu >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+  if (!el) return;
+  const jumlah = sc.mode === "full" ? 1 : 2, lebar = k.w * cv.width, penuh = k.h * cv.height, tinggi = penuh / jumlah;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+  g.save(); g.translate(k.x * cv.width, k.y * cv.height); g.rotate(k.a);
+  for (let i = 0; i < jumlah; i++) cover(g, el, -lebar / 2, -penuh / 2 + i * tinggi, lebar, tinggi, 1);
+  g.restore();
+};
+</script>
+<script>
+// video di slot: tanpa olah piksel per frame, supaya rekaman lebih lancar
+const gradedFoto = graded;
+graded = (el, sc, k) => {
+  if (el.tagName !== "VIDEO") return gradedFoto(el, sc, k);
+  const w = cv.width, h = Math.round(cv.height / (sc.mode === "full" ? 1 : 2));
+  const c = el.kanvas || (el.kanvas = mk(w, h));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  cover(c.getContext("2d"), el, 0, 0, w, h, 1);
+  return c;
+};
+
+// transisi kotak polos (putih, abu, hitam) dan cermin tiga bagian
+const petak = mk(36, 64), acuan = mk(36, 64), salin = mk(2, 2);
+const abu = (kanvas, gambar) => {
+  const x = ctx(kanvas); x.drawImage(gambar, 0, 0, 36, 64);
+  return x.getImageData(0, 0, 36, 64).data;
+};
+function sel(d, cx, cy) {
+  let n = 0, q = 0, warna = 0;
+  for (let y = cy * 8; y < cy * 8 + 8; y++) for (let x = cx * 9; x < cx * 9 + 9; x++) {
+    const i = (y * 36 + x) * 4, v = (d[i] + d[i + 1] + d[i + 2]) / 3;
+    n += v; q += v * v; warna += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+  }
+  const rata = n / 72;
+  return { rata, sebar: Math.sqrt(Math.max(0, q / 72 - rata * rata)), warna: warna / 72 };
+}
+function cerminTiga(d) {
+  const v = (x, y) => d[(y * 36 + x) * 4 + 1];
+  let a = 0, b = 0, tekstur = 0, n = 0;
+  for (let y = 2; y < 64; y += 2) for (let i = 1; i < 9; i++) for (const s of [12, 24]) {
+    a += Math.abs(v(s - i, y) - v(s + i - 1, y));
+    b += Math.abs(v(s - i, y) - v(s + i + 2, y));
+    tekstur += Math.abs(v(s - i, y) - v(s - i - 1, y)); n++;
+  }
+  return tekstur / n > 6 && a < tekstur * 0.7 && a < b * 0.35;
+}
+const drawMiring = draw;
+draw = (t) => {
+  drawMiring(t);
+  if (!src || !scenes.length || t < scenes[0].a - 0.2 || kotakPutih()) return;
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const kini = abu(petak, fc), dulu = abu(acuan, scenes[n].ref), w = cv.width, h = cv.height;
+  const kotak = [];
+  for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 4; cx++) {
+    const a = sel(kini, cx, cy);
+    if (a.sebar < 3 && a.warna < 12 && Math.abs(a.rata - sel(dulu, cx, cy).rata) > 60) kotak.push([cx, cy, a.rata]);
+  }
+  if (cerminTiga(kini)) {
+    salin.width = w; salin.height = h; salin.getContext("2d").drawImage(cv, 0, 0);
+    const p = w / 3;
+    for (const x of [p, 3 * p]) {
+      g.save(); g.translate(x, 0); g.scale(-1, 1);
+      g.drawImage(salin, p, 0, p, h, 0, 0, p, h);
+      g.restore();
+    }
+  }
+  if (kotak.length < 24) for (const [cx, cy, v] of kotak) { // hampir semua polos = kilat, sudah ditangani
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect((cx * w) / 4, (cy * h) / 8, w / 4 + 1, h / 8 + 1);
+  }
+};
+</script>
+<style>
+:root{--bg:#eceefa;--paper:#fff;--ink:#141b52;--mute:#555c8a;--ac:#2b3cf0;--kilat:#ffd81f}
+@media(prefers-color-scheme:dark){:root{--bg:#10153d;--paper:#1a2157;--ink:#f3f4ff;--mute:#adb3e0;--ac:#8d9aff}}
+body{padding-bottom:110px}
+header{display:inline-block;border:0;background:var(--kilat);color:#141b52;padding:6px 14px;transform:rotate(-2deg)}
+header b,.cmp figure:last-child figcaption{color:inherit}
+h1{font-stretch:80%;text-transform:none;letter-spacing:-.02em;font-size:clamp(2.6rem,12vw,3.8rem)}
+h2{border-top:2px dashed var(--mute);padding-top:16px}
+h2 span{background:var(--kilat);color:#141b52;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center}
+input[type=url],select,button,.btn{border-width:1.5px;border-radius:14px}
+button.main,a.btn{background:var(--kilat);border-color:var(--kilat);color:#141b52}
+#slots label{border:3px solid var(--ac)}
+.cmp canvas{border:6px solid #fff;border-radius:6px;box-shadow:0 10px 24px #0003}
+.cmp figure:first-child{transform:rotate(-1.5deg)}
+.cmp figure:last-child{transform:rotate(1.5deg)}
+#make{position:fixed;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:484px;margin:auto;padding:18px;box-shadow:0 8px 24px #0005;z-index:2}
+#mode .adg button[aria-pressed=true]{color:#fff}
+@media(prefers-color-scheme:dark){#mode .adg button[aria-pressed=true]{color:#10153d}}
+</style>
 </body>
 </html>
