@@ -168,28 +168,21 @@ async function scan(blob) {
 }
 
 function relayout() {
-  let slot = 0;
-  scenes.forEach((sc, i) => {
-    const prev = scenes[i - 1], need = sc.mode === "duo" ? 2 : 1;
-    if (sc.glue && prev) { sc.first = prev.first; sc.n = prev.n; }
-    else if (sc.same && !sc.same.glue && sc.same !== prev && sc.same.n >= need) { sc.first = sc.same.first; sc.n = need; }
-    else { sc.first = slot; sc.n = need; slot += need; }
-  });
+  const slot = Math.max(...scenes.map((sc) => sc.first)) + 1;
   bubbles(slot);
   $("mode").replaceChildren(...scenes.map((sc, i) => {
     const card = Object.assign(document.createElement("div"), { className: "adg" });
     const pic = mk(72, 128); ctx(pic).drawImage(sc.ref, 0, 0, 72, 128);
     const box = document.createElement("div");
-    box.append(Object.assign(document.createElement("strong"), { textContent: `Adegan ${i + 1} · foto ${sc.first + 1}${sc.n > 1 ? " & " + (sc.first + 2) : ""}` }));
+    box.append(Object.assign(document.createElement("strong"), { textContent: `Adegan ${i + 1} · foto ${sc.first + 1}` }));
     const chip = (text, on, act) => {
       const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
       b.setAttribute("aria-pressed", on);
       b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
       box.append(b);
     };
-    if (i) chip("Lem ke atas", !!sc.glue, () => (sc.glue = !sc.glue));
-    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Kepotong"], ["duo", "2 foto"]])
-      chip(text, sc.mode === m, () => { sc.mode = m; sc.glue = false; });
+    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Efek potong"]])
+      chip(text, sc.mode === m, () => (sc.mode = m));
     pic.onclick = () => jump((sc.a + sc.b) / 2);
     card.append(pic, box);
     return card;
@@ -270,6 +263,15 @@ function small(c, k, n) {
 }
 
 // cari zoom dan geseran yang paling cocok antara frame acuan dan frame sekarang
+function colors(c) {
+  const x = ctx(sm);
+  x.drawImage(c, 0, 0, 36, 64);
+  const d = x.getImageData(0, 0, 36, 64).data, hist = new Float32Array(64);
+  for (let i = 0; i < d.length; i += 4) hist[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)] += 1 / 2304;
+  return hist;
+}
+const alike = (a, b) => a.reduce((n, v, i) => n + Math.min(v, b[i]), 0);
+
 function motion(ref, cur) {
   let best = { s: 1, x: 0, y: 0, e: Infinity };
   const test = (s, x, y) => {
@@ -298,9 +300,11 @@ async function prepare(v) {
   }
   let slot = 0;
   scenes.forEach((sc, i) => {
-    const same = scenes.slice(0, i).find((o) => o.parts === sc.parts && motion(o.info[0].n, sc.info[0].n).e < 0.45);
-    sc.same = same; sc.glue = i > 0 && same === scenes[i - 1]; sc.mode = sc.parts > 1 ? "split" : "full";
+    sc.hist = colors(sc.ref);
+    const same = scenes.slice(0, i).find((o) => alike(o.hist, sc.hist) > 0.78);
+    sc.mode = sc.parts > 1 ? "split" : "full";
     sc.first = same ? same.first : slot++;
+    sc.n = 1;
   });
   return slot;
 }
