@@ -39,7 +39,7 @@ canvas{display:block;width:min(100%,280px);margin:0 auto 8px;background:#08041c;
 <h2>Template <span>1</span></h2>
 <input type="url" id="link" placeholder="Link TikTok" aria-label="Link TikTok">
 <button id="scan" class="main">Deteksi adegan</button>
-<label class="btn">Pilih file video<input type="file" id="file" accept="video/*"></label>
+<label class="btn">Pilih file video<input type="file" id="file" accept="video/mp4,video/webm,video/quicktime"></label>
 <p id="st" role="status">Mulai dari link atau file video.</p>
 <div id="bar"></div>
 <div id="raw"></div>
@@ -62,7 +62,7 @@ function bubbles(count) {
   $("slots").replaceChildren();
   media.forEach((_, i) => {
   const label = document.createElement("label"), input = document.createElement("input");
-  input.type = "file"; input.accept = "image/*,video/*";
+  input.type = "file"; input.accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm";
   label.append(String(i + 1), input);
   input.onchange = () => {
     const f = input.files[0];
