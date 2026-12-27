@@ -55,7 +55,6 @@ canvas{display:block;width:min(100%,280px);margin:0 auto 8px;background:#08041c;
 <script>
 const $ = (id) => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d");
 let media = [], scenes = [], END = 0, song = null;
-const dots = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() * 2 + 1]);
 let busy = false;
 
 function bubbles(count) {
@@ -77,7 +76,8 @@ function bubbles(count) {
       cover(t.getContext("2d"), el, 0, 0, 144, 144, 1);
       label.style.backgroundImage = `url(${t.toDataURL()})`;
       label.firstChild.textContent = "";
-      draw(scenes[0].a + 1);
+      const sc = scenes.find((s) => i >= s.first && i < s.first + s.parts);
+      seek(src, (sc.a + sc.b) / 2).then(() => draw(src.currentTime));
     };
     if (video) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = ready; el.load(); }
     else el.onload = ready;
@@ -143,7 +143,11 @@ async function detect(getBlob) {
   $("st").textContent = "Mendeteksi, tunggu sebentar…";
   try {
     const blob = await getBlob(), r = await scan(blob);
-    song = blob; scenes = r.out; END = r.end;
+    const v = document.createElement("video");
+    v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
+    song = blob; scenes = r.out; END = r.end; src = v; cache.clear();
+    await prepare(v);
     bubbles(r.slot);
     $("bar").replaceChildren(...scenes.map((c, i) => {
       const seg = Object.assign(document.createElement("i"), { textContent: (i + 1) + " · " + (c.b - c.a).toFixed(1) + "s" });
@@ -152,6 +156,7 @@ async function detect(getBlob) {
     }));
     const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "video-asli.mp4", className: "btn", textContent: "Unduh video tanpa watermark" });
     $("raw").replaceChildren(link);
+    cv.width = 720; cv.height = Math.round((720 * H) / W / 2) * 2;
     draw(0);
     $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${r.slot} bulatan.`;
   } catch (e) { $("st").textContent = e.message; }
@@ -174,37 +179,108 @@ function cover(c, el, x, y, w, h, zoom, dx = 0) {
   c.restore();
 }
 
+// Video asli jadi dasar: gerakan, warna, dan cahayanya ditiru ke foto lu
+let src = null, W = 360, H = 640;
+const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const ctx = (c) => c.getContext("2d", { willReadFrequently: true });
+let fc = mk(W, H), wc = mk(W, H), fx = mk(W, H);
+const sm = mk(36, 64);
+const seek = (v, t) => new Promise((ok) => { if (Math.abs(v.currentTime - t) < 0.001) return ok(); v.onseeked = ok; v.currentTime = t; });
+
+function small(c, k, n) {
+  const x = ctx(sm), ph = c.height / n;
+  x.drawImage(c, 0, k * ph, c.width, ph, 0, 0, 36, 64);
+  const d = x.getImageData(0, 0, 36, 64).data, g2 = new Float32Array(2304), rgb = [0, 0, 0];
+  let sum = 0, sq = 0;
+  for (let i = 0; i < 2304; i++) {
+    for (let j = 0; j < 3; j++) rgb[j] += d[i * 4 + j] / 2304;
+    const v = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
+    g2[i] = v; sum += v; sq += v * v;
+  }
+  const m = sum / 2304, sd = Math.sqrt(Math.max(0, sq / 2304 - m * m)) + 1;
+  return { n: g2.map((v) => (v - m) / sd), rgb, light: m };
+}
+
+// cari zoom dan geseran yang paling cocok antara frame acuan dan frame sekarang
+function motion(ref, cur) {
+  let best = { s: 1, x: 0, y: 0, e: Infinity };
+  const test = (s, x, y) => {
+    let e = 0, c = 0;
+    for (let py = 1; py < 64; py += 2) for (let px = 1; px < 36; px += 2) {
+      const rx = Math.round((px - 18 - x) / s + 18), ry = Math.round((py - 32 - y) / s + 32);
+      if (rx < 0 || rx > 35 || ry < 0 || ry > 63) continue;
+      e += Math.min(2, Math.abs(cur[py * 36 + px] - ref[ry * 36 + rx])); c++;
+    }
+    e = e / c + 0.04 * Math.abs(s - 1) + 0.003 * (Math.abs(x) + Math.abs(y));
+    if (c > 200 && e < best.e) best = { s, x, y, e };
+  };
+  for (let s = 0.85; s <= 1.65; s += 0.08) for (let x = -8; x <= 8; x += 2) for (let y = -8; y <= 8; y += 2) test(s, x, y);
+  const b = best;
+  for (let s = b.s - 0.04; s <= b.s + 0.041; s += 0.02) for (let x = b.x - 1; x <= b.x + 1; x++) for (let y = b.y - 1; y <= b.y + 1; y++) test(s, x, y);
+  return best;
+}
+
+async function prepare(v) {
+  W = 360; H = Math.round((360 * v.videoHeight) / v.videoWidth / 2) * 2;
+  fc = mk(W, H); wc = mk(W, H); fx = mk(W, H);
+  for (const sc of scenes) {
+    await seek(v, (sc.a + sc.b) / 2);
+    sc.ref = mk(W, H); ctx(sc.ref).drawImage(v, 0, 0, W, H);
+    sc.info = Array.from({ length: sc.parts }, (_, k) => small(sc.ref, k, sc.parts));
+  }
+}
+
+// samakan warna foto lu dengan warna adegan aslinya
+function graded(el, sc, k) {
+  const h = Math.round(H / sc.parts) * 2, c = mk(W * 2, h), x = ctx(c);
+  cover(x, el, 0, 0, W * 2, h, 1);
+  const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[k].rgb;
+  for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
+  for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++)
+    d[i + j] = d[i + j] * (0.35 + 0.65 * Math.min(2, want[j] / (mine[j] + 1)));
+  x.putImageData(img, 0, 0);
+  return c;
+}
+
+const cache = new Map();
 function draw(t) {
   const w = cv.width, h = cv.height;
-  g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
-  g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h);
-  const sc = scenes.find((s) => t >= s.a && t < s.b);
-  if (sc) {
-    const p = t - sc.a, hit = Math.max(0, 1 - p / 0.6), out = Math.max(0, 1 - (sc.b - t) / 0.3), ph = h / sc.parts;
-    for (let k = 0; k < sc.parts; k++) {
-      const el = media[sc.first + k];
-      if (!el) continue;
-      const zoom = 1.06 + 0.02 * p + 0.25 * hit + 0.3 * out;
-      const dx = (k ? 1 : -1) * w * 0.4 * hit * hit + Math.sin(t * 45) * w * 0.03 * hit;
-      cover(g, el, 0, k * ph, w, ph, zoom, dx);
-      if (hit) { g.globalAlpha = 0.4 * hit; cover(g, el, 0, k * ph, w, ph, zoom, -dx * 1.4); g.globalAlpha = 1; }
-    }
+  if (!src) { g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h); return; }
+  ctx(fc).drawImage(src, 0, 0, W, H);
+  g.filter = "none"; g.globalCompositeOperation = "source-over";
+  g.drawImage(fc, 0, 0, w, h);
+  if (!scenes.length || t < scenes[0].a - 0.2) return; // intro asli dibiarkan
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], ph = h / sc.parts, rh = H / sc.parts;
+  for (let k = 0; k < sc.parts; k++) {
+    const el = media[sc.first + k];
+    if (!el) continue;
+    const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
+    const dx = m.x / 36, dy = m.y / 64;
+
+    // lapisan efek = yang lebih terang di video asli dibanding frame acuan (kilat, partikel, glow)
+    const r = ctx(wc);
+    r.drawImage(sc.ref, 0, 0);
+    r.save(); r.beginPath(); r.rect(0, k * rh, W, rh); r.clip();
+    r.translate(W / 2 + dx * W, k * rh + rh / 2 + dy * rh); r.scale(m.s, m.s);
+    r.drawImage(sc.ref, 0, k * rh, W, rh, -W / 2, -rh / 2, W, rh);
+    r.restore();
+    const y = Math.round(k * rh), hh = Math.round(rh);
+    const a = ctx(fc).getImageData(0, y, W, hh), b = r.getImageData(0, y, W, hh).data, d = a.data;
+    for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] = Math.max(0, d[i + j] - b[i + j] - 28) * 1.2;
+    ctx(fx).putImageData(a, 0, y);
+
+    const key = sc.first + k;
+    if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
+    g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
+    g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
+    const zw = w * m.s, zh = ph * m.s;
+    g.drawImage(cache.get(key).c, (w - zw) / 2 + dx * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    g.filter = "none"; g.globalCompositeOperation = "lighter";
+    g.drawImage(fx, 0, y, W, hh, 0, k * ph, w, ph);
+    g.restore();
   }
-  g.globalCompositeOperation = "color"; g.globalAlpha = 0.55; g.fillStyle = "#5b45c9"; g.fillRect(0, 0, w, h);
-  g.globalCompositeOperation = "screen"; g.globalAlpha = 1;
-  const glow = g.createLinearGradient(0, 0, w, h * 0.7);
-  glow.addColorStop(0, "rgba(150,130,255,.45)"); glow.addColorStop(1, "rgba(20,0,70,.15)");
-  g.fillStyle = glow; g.fillRect(0, 0, w, h);
-  g.globalCompositeOperation = "source-over";
-  g.fillStyle = "#fff";
-  for (const [x, y, r] of dots) {
-    g.globalAlpha = 0.25 + 0.25 * Math.sin(t * 3 + x * 20);
-    g.beginPath(); g.arc(x * w, ((y - t * 0.02 + 1) % 1) * h, r * w / 720, 0, 7); g.fill();
-  }
-  const flash = Math.max(0, ...scenes.map((s) => s.b).map((c) => 1 - Math.abs(t - c) / 0.35));
-  g.globalAlpha = flash * 0.9; g.fillStyle = "#cfc4ff"; g.fillRect(0, 0, w, h);
-  g.globalAlpha = Math.min(1, Math.max(0, (t - END + 0.8) / 0.8)); g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h);
-  g.globalAlpha = 1;
 }
 
 async function run(record) {
@@ -212,7 +288,7 @@ async function run(record) {
   if (!media.length || media.some((m) => !m)) return ($("st").textContent = "Deteksi dulu, lalu isi semua bulatan.");
   busy = true; $("play").disabled = $("make").disabled = true;
   const q = record ? Number($("q").value) : 720;
-  cv.width = q; cv.height = q * 16 / 9;
+  cv.width = q; cv.height = Math.round((q * H) / W / 2) * 2;
   const ac = new AudioContext();
   try {
     $("st").textContent = "Menyiapkan…";
@@ -228,19 +304,20 @@ async function run(record) {
       rec.ondataavailable = (e) => chunks.push(e.data);
     }
     media.forEach((m) => { if (m.play) { m.currentTime = 0; m.play(); } });
+    await seek(src, 0);
     draw(0);
+    await src.play();
     rec?.start();
     if (buf) {
       const src = ac.createBufferSource(); src.buffer = buf;
       src.connect(dest); src.connect(ac.destination); src.start();
     }
     $("st").textContent = record ? "Merekam, jangan pindah aplikasi…" : "Preview…";
-    const start = performance.now();
-    await new Promise((done) => {
+        await new Promise((done) => {
       const step = () => {
-        const t = (performance.now() - start) / 1000;
+        const t = src.currentTime;
         draw(t);
-        t < END ? requestAnimationFrame(step) : done();
+        t < END && !src.ended ? requestAnimationFrame(step) : done();
       };
       step();
     });
@@ -248,7 +325,7 @@ async function run(record) {
       await new Promise((done) => { rec.onstop = done; rec.stop(); });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(chunks, { type }));
-      a.download = "savetok-template." + (type.includes("mp4") ? "mp4" : "webm");
+      a.download = "editkilat." + (type.includes("mp4") ? "mp4" : "webm");
       a.className = "btn"; a.textContent = "Unduh video";
       $("out").replaceChildren(a);
     }
@@ -257,7 +334,8 @@ async function run(record) {
     $("st").textContent = e.message || "Gagal. Coba lagi.";
   }
   ac.close();
-  media.forEach((m) => m.pause?.());
+  src?.pause();
+  media.forEach((m) => m?.pause?.());
   busy = false; $("play").disabled = $("make").disabled = false;
 }
 $("play").onclick = () => run(false);
