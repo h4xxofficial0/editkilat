@@ -39,6 +39,9 @@ main{max-width:520px}
 input[type=url],select,button,.btn{border-radius:10px;transition:transform .1s}
 button:active,.btn:active{transform:scale(.98)}
 #slots label.pakai{opacity:.55;border-style:solid}
+#mode button{display:flex;justify-content:space-between;text-align:left}
+#mode button[aria-pressed=true]{border-color:var(--ac)}
+#mode b{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -55,6 +58,7 @@ button:active,.btn:active{transform:scale(.98)}
 <div id="raw"></div>
 <h2>Foto lu <span>2</span></h2>
 <div id="slots"></div>
+<div id="mode"></div>
 <h2>Hasil <span>3</span></h2>
 <div class="cmp">
 <figure><figcaption>Asli</figcaption><canvas id="ori" width="360" height="640"></canvas></figure>
@@ -177,6 +181,15 @@ async function detect(getBlob) {
     const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "video-asli.mp4", className: "btn", textContent: "Unduh video tanpa watermark" });
     $("raw").replaceChildren(link);
     cv.width = 720; cv.height = Math.round((720 * H) / W / 2) * 2;
+    $("mode").replaceChildren(...scenes.flatMap((sc, i) => {
+      if (sc.parts < 2) return [];
+      const btn = document.createElement("button"), isi = document.createElement("b");
+      btn.type = "button";
+      const show = () => { isi.textContent = sc.full ? "Full" : "Kepotong"; btn.setAttribute("aria-pressed", !!sc.full); };
+      btn.append("Adegan " + (i + 1), isi); show();
+      btn.onclick = () => { if (busy) return; sc.full = !sc.full; show(); jump((sc.a + sc.b) / 2); };
+      return [btn];
+    }));
     draw(0);
     $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${r.slot} foto, atau cukup satu. Yang kosong ikut foto sebelumnya.`;
   } catch (e) { $("st").textContent = e.message; }
@@ -266,7 +279,7 @@ async function prepare(v) {
 
 // samakan warna foto lu dengan warna adegan aslinya
 function graded(el, sc, k) {
-  const h = Math.round(H / sc.parts) * 2, c = mk(W * 2, h), x = ctx(c);
+  const h = Math.round(H / (sc.full ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
   cover(x, el, 0, 0, W * 2, h, 1);
   const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[k].rgb;
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
@@ -292,8 +305,8 @@ function draw(t) {
   if (!scenes.length || t < scenes[0].a - 0.2) return; // intro asli dibiarkan
   let n = 0;
   while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
-  const sc = scenes[n], ph = h / sc.parts, rh = H / sc.parts;
-  for (let k = 0; k < sc.parts; k++) {
+  const sc = scenes[n], ph = h / (sc.full ? 1 : sc.parts);
+  for (let k = 0; k < (sc.full ? 1 : sc.parts); k++) {
     const el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
     const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
@@ -301,7 +314,7 @@ function draw(t) {
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
     const dx = clamp(m.x / 36), dy = clamp(m.y / 64);
 
-    const key = sc.first + "-" + k;
+    const key = sc.first + "-" + k + (sc.full ? "f" : "");
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
     g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
