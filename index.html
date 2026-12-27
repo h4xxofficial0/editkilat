@@ -321,7 +321,20 @@ function graded(el, sc, k) {
   return c;
 }
 
-const cache = new Map();
+const cache = new Map(), calm = new Map();
+// redam kedutan: median 5 frame, perubahan kecil ditahan, tebakan yang ragu dibuang
+function steady(key, t, m) {
+  let c = calm.get(key);
+  if (!c || t < c.t || t - c.t > 0.25) calm.set(key, (c = { hist: [], s: 1, x: 0, y: 0 }));
+  c.t = t;
+  c.hist.push(m.e < 0.6 ? { s: Math.max(1, m.s), x: m.x / 36, y: m.y / 64 } : { s: 1, x: 0, y: 0 });
+  if (c.hist.length > 5) c.hist.shift();
+  for (const [k, dead] of [["s", 0.05], ["x", 0.035], ["y", 0.025]]) {
+    const mid = c.hist.map((h) => h[k]).sort((a, b) => a - b)[c.hist.length >> 1], gap = mid - c[k];
+    if (Math.abs(gap) > dead) c[k] += gap * (Math.abs(gap) > 0.15 ? 1 : 0.5);
+  }
+  return c;
+}
 function draw(t) {
   const o = $("ori");
   if (src) {
@@ -342,9 +355,10 @@ function draw(t) {
     const at = sc.first + Math.min(k, sc.n - 1), el = media.slice(0, at + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
     const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
-    m.s = Math.max(1, m.s);
+    const q = steady(n + "-" + k, t, m);
+    m.s = q.s;
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
-    const dx = clamp(m.x / 36), dy = clamp(m.y / 64);
+    const dx = clamp(q.x), dy = clamp(q.y);
 
     const key = at + "-" + k + "-" + scenes.indexOf(sc) + sc.mode;
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
@@ -360,7 +374,9 @@ function draw(t) {
     }
     g.drawImage(pic, (w - zw) / 2 + dx * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
     g.filter = "none"; g.fillStyle = "#fff";
-    const [l, rt, top, bot] = cur.edge.map((v, i) => (v > sc.info[k].edge[i] + 0.02 ? v : 0));
+    // bingkai cuma dipasang kalau dua sisi berhadapan sama-sama putih dan cukup tebal
+    const e = cur.edge.map((v, i) => (v - sc.info[k].edge[i] > 0.05 ? v : 0));
+    const [l, rt] = e[0] && e[1] ? [e[0], e[1]] : [0, 0], [top, bot] = e[2] && e[3] ? [e[2], e[3]] : [0, 0];
     g.fillRect(0, k * ph, l * w, ph); g.fillRect(w - rt * w, k * ph, rt * w, ph);
     g.fillRect(0, k * ph, w, top * ph); g.fillRect(0, (k + 1) * ph - bot * ph, w, bot * ph);
     // kilat ditiru pakai putih polos, piksel video asli tidak pernah ditumpuk
