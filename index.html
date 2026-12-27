@@ -152,7 +152,7 @@ async function detect(getBlob) {
     v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
     await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
     song = blob; scenes = r.out; END = r.end; src = v; cache.clear();
-    await prepare(v);
+    r.slot = await prepare(v);
     bubbles(r.slot);
     $("bar").replaceChildren(...scenes.map((c, i) => {
       const seg = Object.assign(document.createElement("i"), { textContent: (i + 1) + " · " + (c.b - c.a).toFixed(1) + "s" });
@@ -203,7 +203,15 @@ function small(c, k, n) {
     g2[i] = v; sum += v; sq += v * v;
   }
   const m = sum / 2304, sd = Math.sqrt(Math.max(0, sq / 2304 - m * m)) + 1;
-  return { n: g2.map((v) => (v - m) / sd), rgb, light: m };
+  let sharp = 0;
+  for (let i = 1; i < 2304; i++) sharp += Math.abs(g2[i] - g2[i - 1]);
+  const white = (at, len) => { for (let j = 0; j < len; j++) if (g2[at(j)] < 240) return false; return true; };
+  const margin = (at, len, max) => { let c = 0; while (c < max && white((j) => at(c, j), len)) c++; return c; };
+  const edge = [
+    margin((c, j) => j * 36 + c, 64, 9) / 36, margin((c, j) => j * 36 + 35 - c, 64, 9) / 36,
+    margin((c, j) => c * 36 + j, 36, 16) / 64, margin((c, j) => (63 - c) * 36 + j, 36, 16) / 64,
+  ];
+  return { n: g2.map((v) => (v - m) / sd), rgb, light: m, sharp: sharp / 2304 / sd, edge };
 }
 
 // cari zoom dan geseran yang paling cocok antara frame acuan dan frame sekarang
@@ -233,6 +241,12 @@ async function prepare(v) {
     sc.ref = mk(W, H); ctx(sc.ref).drawImage(v, 0, 0, W, H);
     sc.info = Array.from({ length: sc.parts }, (_, k) => small(sc.ref, k, sc.parts));
   }
+  let slot = 0;
+  scenes.forEach((sc, i) => {
+    const same = scenes.slice(0, i).find((o) => o.parts === sc.parts && motion(o.info[0].n, sc.info[0].n).e < 0.45);
+    sc.first = same ? same.first : slot++;
+  });
+  return slot;
 }
 
 // samakan warna foto lu dengan warna adegan aslinya
@@ -271,8 +285,18 @@ function draw(t) {
     g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
     const zw = w * m.s, zh = ph * m.s;
-    g.drawImage(cache.get(key).c, (w - zw) / 2 + dx * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
-    g.filter = "none";
+    let pic = cache.get(key).c;
+    const soft = Math.max(0, 1 - cur.sharp / (sc.info[k].sharp || 1));
+    if (soft > 0.25) {
+      const tiny = mk(Math.round(pic.width / (1 + 20 * soft)), Math.round(pic.height / (1 + 20 * soft)));
+      ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
+      pic = tiny;
+    }
+    g.drawImage(pic, (w - zw) / 2 + dx * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    g.filter = "none"; g.fillStyle = "#fff";
+    const [l, rt, top, bot] = cur.edge.map((v, i) => (v > sc.info[k].edge[i] + 0.02 ? v : 0));
+    g.fillRect(0, k * ph, l * w, ph); g.fillRect(w - rt * w, k * ph, rt * w, ph);
+    g.fillRect(0, k * ph, w, top * ph); g.fillRect(0, (k + 1) * ph - bot * ph, w, bot * ph);
     // kilat ditiru pakai putih polos, piksel video asli tidak pernah ditumpuk
     const flash = Math.min(0.9, Math.max(0, (cur.light - sc.info[k].light - 20) / 120));
     if (flash) { g.globalAlpha = flash; g.fillStyle = "#fff"; g.fillRect(0, k * ph, w, ph); g.globalAlpha = 1; }
