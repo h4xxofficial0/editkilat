@@ -49,6 +49,7 @@ button:active,.btn:active{transform:scale(.98)}
 <body>
 <main>
 <header>Edit<b>Kilat</b></header>
+<p id="versi">Versi 5 (27 Des 2026)</p>
 <h1>Ganti foto.<br>Jadi video.</h1>
 <p class="sub">Tempel link template, isi fotonya, unduh hasilnya.</p>
 <h2>Template <span>1</span></h2>
@@ -68,6 +69,8 @@ button:active,.btn:active{transform:scale(.98)}
 </div>
 <input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Geser waktu">
 <select id="q" aria-label="Kualitas"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
+<label class="atur">Majukan gambar: <b id="majuTeks">0.3 detik</b>
+<input type="range" id="maju" min="0" max="0.8" step="0.05" value="0.3" oninput="$('majuTeks').textContent = this.value + ' detik'"></label>
 <button id="play">Preview</button>
 <button id="make" class="main">Buat video</button>
 <div id="out"></div>
@@ -419,10 +422,11 @@ async function run(record) {
       rec.ondataavailable = (e) => chunks.push(e.data);
     }
     media.forEach((m) => { if (m?.play) { m.currentTime = 0; m.play(); } });
-    await seek(src, 0);
-    draw(0);
+    await seek(src, Number($("maju").value));
+    draw(src.currentTime);
     await src.play();
     rec?.start();
+    const mulai = ac.currentTime;
     if (buf) {
       const src = ac.createBufferSource(); src.buffer = buf;
       src.connect(dest); src.connect(ac.destination); src.start();
@@ -432,7 +436,7 @@ async function run(record) {
       const step = () => {
         const t = src.currentTime;
         draw(t);
-        t < END && !src.ended ? requestAnimationFrame(step) : done();
+        ac.currentTime - mulai < END ? requestAnimationFrame(step) : done();
       };
       step();
     });
@@ -709,7 +713,14 @@ function cerminTiga(d) {
   }
   return tekstur / n > 6 && a < tekstur * 0.7 && a < b * 0.35;
 }
-const drawMiring = draw;
+const drawMiring = draw, kotakAsli = kotakPutih;
+let simpan = { t: -1, k: null };
+kotakPutih = () => {
+  if (!src) return null;
+  const t = src.currentTime;
+  if (simpan.t !== t || simpan.v !== src) simpan = { t, v: src, k: kotakAsli() };
+  return simpan.k;
+};
 draw = (t) => {
   drawMiring(t);
   if (!src || !scenes.length || t < scenes[0].a - 0.2 || kotakPutih()) return;
@@ -754,6 +765,9 @@ button.main,a.btn{background:var(--kilat);border-color:var(--kilat);color:#141b5
 #make{position:fixed;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:484px;margin:auto;padding:18px;box-shadow:0 8px 24px #0005;z-index:2}
 #mode .adg button[aria-pressed=true]{color:#fff}
 @media(prefers-color-scheme:dark){#mode .adg button[aria-pressed=true]{color:#10153d}}
+#versi{font-size:.8rem;color:var(--mute);margin-top:8px}
+.atur{display:block;margin-top:10px;font-size:.9rem}
+.atur input{width:100%;accent-color:var(--ac)}
 </style>
 </body>
 </html>
