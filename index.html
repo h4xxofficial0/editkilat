@@ -49,7 +49,7 @@ button:active,.btn:active{transform:scale(.98)}
 <body>
 <main>
 <header>Edit<b>Kilat</b></header>
-<p id="versi">Versi 5 (27 Des 2026)</p>
+<p id="versi">Versi 7 (27 Des 2026)</p>
 <h1>Ganti foto.<br>Jadi video.</h1>
 <p class="sub">Tempel link template, isi fotonya, unduh hasilnya.</p>
 <h2>Template <span>1</span></h2>
@@ -71,6 +71,7 @@ button:active,.btn:active{transform:scale(.98)}
 <select id="q" aria-label="Kualitas"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
 <label class="atur">Majukan gambar: <b id="majuTeks">0.3 detik</b>
 <input type="range" id="maju" min="0" max="0.8" step="0.05" value="0.3" oninput="$('majuTeks').textContent = this.value + ' detik'"></label>
+<select id="fps" aria-label="Frame per detik"><option value="30">30 fps</option><option value="60">60 fps</option></select>
 <button id="play">Preview</button>
 <button id="make" class="main">Buat video</button>
 <div id="out"></div>
@@ -415,7 +416,7 @@ async function run(record) {
     const dest = ac.createMediaStreamDestination();
     let rec, chunks = [], type;
     if (record) {
-      const stream = cv.captureStream(30);
+      const stream = cv.captureStream(Number($("fps").value));
       if (buf) stream.addTrack(dest.stream.getAudioTracks()[0]);
       type = ["video/mp4", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
       rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: q > 720 ? 10e6 : 5e6 });
@@ -436,6 +437,7 @@ async function run(record) {
       const step = () => {
         const t = src.currentTime;
         draw(t);
+        if (record) $("st").textContent = `Mengekspor ${Math.min(100, Math.round(((ac.currentTime - mulai) / END) * 100))}%, jangan pindah aplikasi.`;
         ac.currentTime - mulai < END ? requestAnimationFrame(step) : done();
       };
       step();
@@ -769,5 +771,135 @@ button.main,a.btn{background:var(--kilat);border-color:var(--kilat);color:#141b5
 .atur{display:block;margin-top:10px;font-size:.9rem}
 .atur input{width:100%;accent-color:var(--ac)}
 </style>
+<div id="crop" hidden><div>
+<canvas id="cropCv"></canvas>
+<label>Perbesar<input type="range" id="cz" min="1" max="3" step="0.02"></label>
+<label>Geser samping<input type="range" id="cx" min="0" max="1" step="0.01"></label>
+<label>Geser atas-bawah<input type="range" id="cy" min="0" max="1" step="0.01"></label>
+<button id="cropOk" class="main">Pakai potongan ini</button><button id="cropBatal">Batal</button>
+</div></div>
+<style>
+#alat,.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#alat button,.baris button{width:auto;padding:8px 14px;font-size:.85rem}
+.baris span{flex:1;min-width:8rem;font-weight:600;overflow:hidden}
+#crop{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:18px}
+#crop>div{max-width:420px;margin:auto}
+#crop canvas{width:auto;max-width:100%;max-height:48vh}
+#crop label{display:block;margin-top:8px}
+#crop input{width:100%;accent-color:var(--ac)}
+</style>
+<script>
+// Ganti / Crop per foto
+const alat = Object.assign(document.createElement("div"), { id: "alat" });
+$("slots").after(alat);
+const tombol = (teks, aksi) => Object.assign(document.createElement("button"), { type: "button", textContent: teks, onclick: () => busy || aksi() });
+function isiAlat() {
+  alat.replaceChildren(...media.flatMap((el, i) => !el ? [] : [
+    tombol(`Ganti ${i + 1}`, () => $("slots").querySelectorAll("input")[i].click()),
+    ...(el.tagName === "VIDEO" ? [] : [tombol(`Crop ${i + 1}`, () => bukaCrop(i))]),
+  ]));
+}
+new MutationObserver(isiAlat).observe($("slots"), { subtree: true, attributes: true, childList: true });
+let potong = null;
+function gambarCrop() {
+  const c = $("cropCv"), a = potong.asal, x = c.getContext("2d");
+  const s = Math.max(c.width / a.naturalWidth, c.height / a.naturalHeight) * $("cz").value;
+  const w = a.naturalWidth * s, h = a.naturalHeight * s;
+  x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(a, (c.width - w) * $("cx").value, (c.height - h) * $("cy").value, w, h);
+}
+function bukaCrop(i) {
+  const el = media[i], sc = scenes.find((s) => s.first === i), c = $("cropCv");
+  potong = { i, asal: el.asal || el };
+  c.width = 720; c.height = Math.round((720 * H) / W / (sc && sc.mode !== "full" ? 2 : 1));
+  const v = el.atur || [1, 0.5, 0.35];
+  ["cz", "cx", "cy"].forEach((id, n) => ($(id).value = v[n]));
+  $("crop").hidden = false;
+  gambarCrop();
+}
+["cz", "cx", "cy"].forEach((id) => ($(id).oninput = gambarCrop));
+$("cropBatal").onclick = () => ($("crop").hidden = true);
+$("cropOk").onclick = () => {
+  const c = mk($("cropCv").width, $("cropCv").height);
+  c.getContext("2d").drawImage($("cropCv"), 0, 0);
+  Object.assign(c, { naturalWidth: c.width, naturalHeight: c.height, asal: potong.asal, atur: ["cz", "cx", "cy"].map((id) => $(id).value) });
+  media[potong.i] = c; cache.clear();
+  thumb($("slots").children[potong.i], c);
+  $("crop").hidden = true;
+  draw(src.currentTime);
+};
+
+// Template saya: disimpan di HP ini saja
+const bagian = document.createElement("div");
+$("raw").after(bagian);
+const db = new Promise((ok, no) => {
+  const q = indexedDB.open("editkilat", 1);
+  q.onupgradeneeded = () => q.result.createObjectStore("t", { autoIncrement: true });
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+});
+const minta = async (mode, aksi) => {
+  const s = (await db).transaction("t", mode).objectStore("t"), q = aksi(s);
+  return new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+};
+async function daftar() {
+  try {
+    const kunci = await minta("readonly", (s) => s.getAllKeys()), isi = await minta("readonly", (s) => s.getAll());
+    const baris = isi.map((t, i) => {
+      const d = Object.assign(document.createElement("div"), { className: "baris" });
+      d.append(Object.assign(document.createElement("span"), { textContent: t.nama }),
+        tombol("Pakai", () => detect(async () => t.video)),
+        tombol("Hapus", async () => { await minta("readwrite", (s) => s.delete(kunci[i])); daftar(); }));
+      return d;
+    });
+    const simpanBaru = tombol("Simpan template ini", async () => {
+      if (!song) return ($("st").textContent = "Deteksi template dulu.");
+      try {
+        await minta("readwrite", (s) => s.add({ nama: `Template ${new Date().toLocaleString("id-ID")}`, video: song }));
+        daftar();
+      } catch { $("st").textContent = "Gagal menyimpan. Penyimpanan HP mungkin penuh."; }
+    });
+    bagian.replaceChildren(simpanBaru, ...baris);
+  } catch { bagian.replaceChildren(); }
+}
+daftar();
+</script>
+<div id="feed" hidden></div>
+<style>
+#feed{position:fixed;inset:0;z-index:6;background:#000;color:#fff;overflow-y:auto;scroll-snap-type:y mandatory}
+#feed section{height:100%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+#feed video{flex:1;min-height:0;width:100%;object-fit:contain}
+#feed strong{margin:8px 0}
+#feed button{margin-top:6px}
+#feed .tutup{position:absolute;top:12px;left:12px;width:auto;padding:8px 14px;z-index:1}
+</style>
+<script>
+// Jelajah: geser template seperti linimasa video
+const feed = $("feed");
+let lihat, alamat = [];
+function tutupFeed() {
+  lihat?.disconnect(); feed.replaceChildren(); feed.hidden = true;
+  alamat.forEach((u) => URL.revokeObjectURL(u)); alamat = [];
+}
+async function bukaFeed() {
+  let isi = [];
+  try { isi = await minta("readonly", (s) => s.getAll()); } catch {}
+  if (!isi.length) return ($("st").textContent = "Belum ada template. Deteksi satu, lalu tekan Simpan template ini.");
+  lihat = new IntersectionObserver((e) => e.forEach(({ target, intersectionRatio }) =>
+    intersectionRatio > 0.6 ? target.play().catch(() => {}) : target.pause()), { root: feed, threshold: [0, 0.6] });
+  feed.hidden = false;
+  feed.replaceChildren(...isi.reverse().map((t) => {
+    const s = document.createElement("section"), v = document.createElement("video");
+    v.src = URL.createObjectURL(t.video); alamat.push(v.src);
+    v.loop = v.muted = v.playsInline = true; v.preload = "metadata";
+    v.onclick = () => (v.muted = !v.muted);
+    const tutup = Object.assign(tombol("Tutup", tutupFeed), { className: "tutup" });
+    const pakai = Object.assign(tombol("Pakai fotomu", () => { tutupFeed(); detect(async () => t.video); }), { className: "main" });
+    s.append(tutup, v, Object.assign(document.createElement("strong"), { textContent: t.nama + " (ketuk video untuk suara)" }), pakai);
+    lihat.observe(v);
+    return s;
+  }));
+}
+$("versi").after(Object.assign(tombol("Jelajah template", bukaFeed), { className: "main" }));
+</script>
 </body>
 </html>
