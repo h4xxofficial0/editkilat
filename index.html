@@ -311,9 +311,9 @@ async function prepare(v) {
 
 // samakan warna foto lu dengan warna adegan aslinya
 function graded(el, sc, k) {
-  const h = Math.round(H / (sc.mode === "full" ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
+  const h = H * 2, c = mk(W * 2, h), x = ctx(c);
   cover(x, el, 0, 0, W * 2, h, 1);
-  const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[k].rgb;
+  const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[0].rgb;
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++)
     d[i + j] = d[i + j] * (0.7 + 0.3 * Math.min(2, want[j] / (mine[j] + 1)));
@@ -356,16 +356,17 @@ function draw(t) {
     if (!el) continue;
     const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
     const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
-    m.s = q.s;
+    if (!k) sc.pose = q; // zoom dan naik-turun sama, cuma geser samping yang beda
+    const belah = sc.mode !== "full" && sc.parts > 1;
+    m.s = belah ? Math.max(1.1, sc.pose.s) : sc.pose.s;
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
-    const dx = clamp(q.x), dy = clamp(q.y);
+    const dx = clamp(q.x + (belah ? (k ? 0.04 : -0.04) : 0)), dy = clamp(sc.pose.y);
 
-    const key = at + "-" + k + "-" + scenes.indexOf(sc) + sc.mode;
+    const key = at + "-" + scenes.indexOf(sc);
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
-    const f = k ? Math.round(ph * 0.18) : 0; // lebar leburan sambungan
-    g.save(); g.beginPath(); g.rect(0, k * ph - f, w, ph + f); g.clip();
+    g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
-    const zw = w * m.s, zh = ph * m.s;
+    const zw = w * m.s, zh = h * m.s; // satu foto setinggi layar, dibelah oleh clip
     let pic = cache.get(key).c;
     const soft = Math.max(0, 1 - cur.sharp / (sc.info[k].sharp || 1));
     if (soft > 0.25) {
@@ -373,16 +374,10 @@ function draw(t) {
       ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
       pic = tiny;
     }
-    if (!f) g.drawImage(pic, (w - zw) / 2 + dx * w, (ph - zh) / 2 + dy * ph, zw, zh);
-    else { // salinan di bawah: atasnya dipudarkan supaya menyatu dengan yang atas
-      const lay = mk(w, Math.round(ph + f)), x = ctx(lay), grow = (ph + f) / ph;
-      x.drawImage(pic, (w - zw * grow) / 2 + dx * w, (lay.height - zh * grow) / 2 + dy * ph, zw * grow, zh * grow);
-      const fade = x.createLinearGradient(0, 0, 0, f * 2);
-      fade.addColorStop(0, "transparent"); fade.addColorStop(1, "#000");
-      x.globalCompositeOperation = "destination-in"; x.fillStyle = fade; x.fillRect(0, 0, w, lay.height);
-      g.drawImage(lay, 0, k * ph - f);
-    }
-    g.filter = "none"; g.fillStyle = "#fff";
+    g.drawImage(pic, (w - zw) / 2 + dx * w, (h - zh) / 2 + dy * h, zw, zh);
+    g.filter = "none";
+    if (belah && k) { g.fillStyle = "#000"; g.fillRect(0, k * ph - h * 0.003, w, h * 0.006); }
+    g.fillStyle = "#fff";
     // bingkai cuma dipasang kalau dua sisi berhadapan sama-sama putih dan cukup tebal
     const e = cur.edge.map((v, i) => (v - sc.info[k].edge[i] > 0.05 ? v : 0));
     const [l, rt] = e[0] && e[1] ? [e[0], e[1]] : [0, 0], [top, bot] = e[2] && e[3] ? [e[2], e[3]] : [0, 0];
