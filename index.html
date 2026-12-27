@@ -39,9 +39,11 @@ main{max-width:520px}
 input[type=url],select,button,.btn{border-radius:10px;transition:transform .1s}
 button:active,.btn:active{transform:scale(.98)}
 #slots label.pakai{opacity:.55;border-style:solid}
-#mode button{display:flex;justify-content:space-between;text-align:left}
-#mode button[aria-pressed=true]{border-color:var(--ac)}
-#mode b{color:var(--ac)}
+.adg{display:flex;gap:12px;background:var(--paper);border-radius:14px;padding:10px;margin-top:10px}
+.adg canvas{width:56px;height:100px;margin:0;border:0;border-radius:8px;flex:none}
+.adg strong{display:block;font-size:.9rem}
+#mode .adg button{display:inline-block;width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.85rem;border-radius:99px;border-width:1px}
+#mode .adg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#111210}
 </style>
 </head>
 <body>
@@ -75,8 +77,15 @@ const $ = (id) => document.getElementById(id), cv = $("cv"), g = cv.getContext("
 let media = [], scenes = [], END = 0, song = null;
 let busy = false;
 
+function thumb(label, el) {
+  const t = document.createElement("canvas"); t.width = t.height = 144;
+  cover(t.getContext("2d"), el, 0, 0, 144, 144, 1);
+  label.style.backgroundImage = `url(${t.toDataURL()})`;
+  label.firstChild.textContent = "";
+}
 function bubbles(count) {
-  media = Array(count).fill(null);
+  const old = media;
+  media = Array.from({ length: count }, (_, i) => old[i] || null);
   $("slots").replaceChildren();
   media.forEach((_, i) => {
   const label = document.createElement("label"), input = document.createElement("input");
@@ -95,17 +104,15 @@ function bubbles(count) {
     el.src = URL.createObjectURL(f);
     const ready = () => {
       media[i] = el;
-      const t = document.createElement("canvas"); t.width = t.height = 144;
-      cover(t.getContext("2d"), el, 0, 0, 144, 144, 1);
-      label.style.backgroundImage = `url(${t.toDataURL()})`;
-      label.firstChild.textContent = "";
-      const sc = scenes.find((s) => s.first === i);
+      thumb(label, el);
+      const sc = scenes.find((s) => i >= s.first && i < s.first + s.n);
       seek(src, (sc.a + sc.b) / 2).then(() => draw(src.currentTime));
     };
     if (video) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = ready; el.load(); }
     else el.onload = ready;
   };
   $("slots").append(label);
+  if (media[i]) thumb(label, media[i]);
 });
 }
 
@@ -160,6 +167,35 @@ async function scan(blob) {
   return { out, slot, end: Math.min(v.duration, out[out.length - 1].b + 1.2) };
 }
 
+function relayout() {
+  let slot = 0;
+  scenes.forEach((sc, i) => {
+    const prev = scenes[i - 1], need = sc.mode === "duo" ? 2 : 1;
+    if (sc.glue && prev) { sc.first = prev.first; sc.n = prev.n; }
+    else if (sc.same && !sc.same.glue && sc.same !== prev && sc.same.n >= need) { sc.first = sc.same.first; sc.n = need; }
+    else { sc.first = slot; sc.n = need; slot += need; }
+  });
+  bubbles(slot);
+  $("mode").replaceChildren(...scenes.map((sc, i) => {
+    const card = Object.assign(document.createElement("div"), { className: "adg" });
+    const pic = mk(72, 128); ctx(pic).drawImage(sc.ref, 0, 0, 72, 128);
+    const box = document.createElement("div");
+    box.append(Object.assign(document.createElement("strong"), { textContent: `Adegan ${i + 1} · foto ${sc.first + 1}${sc.n > 1 ? " & " + (sc.first + 2) : ""}` }));
+    const chip = (text, on, act) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+      b.setAttribute("aria-pressed", on);
+      b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
+      box.append(b);
+    };
+    if (i) chip("Lem ke atas", !!sc.glue, () => (sc.glue = !sc.glue));
+    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Kepotong"], ["duo", "2 foto"]])
+      chip(text, sc.mode === m, () => { sc.mode = m; sc.glue = false; });
+    pic.onclick = () => jump((sc.a + sc.b) / 2);
+    card.append(pic, box);
+    return card;
+  }));
+}
+
 async function detect(getBlob) {
   if (busy) return;
   busy = true; $("scan").disabled = true;
@@ -171,7 +207,7 @@ async function detect(getBlob) {
     await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
     song = blob; scenes = r.out; END = r.end; src = v; cache.clear();
     r.slot = await prepare(v);
-    bubbles(r.slot);
+    media = []; relayout();
     $("bar").replaceChildren(...scenes.map((c, i) => {
       const seg = Object.assign(document.createElement("i"), { textContent: (i + 1) + " · " + (c.b - c.a).toFixed(1) + "s" });
       seg.style.flex = c.b - c.a;
@@ -181,17 +217,8 @@ async function detect(getBlob) {
     const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "video-asli.mp4", className: "btn", textContent: "Unduh video tanpa watermark" });
     $("raw").replaceChildren(link);
     cv.width = 720; cv.height = Math.round((720 * H) / W / 2) * 2;
-    $("mode").replaceChildren(...scenes.flatMap((sc, i) => {
-      if (sc.parts < 2) return [];
-      const btn = document.createElement("button"), isi = document.createElement("b");
-      btn.type = "button";
-      const show = () => { isi.textContent = sc.full ? "Full" : "Kepotong"; btn.setAttribute("aria-pressed", !!sc.full); };
-      btn.append("Adegan " + (i + 1), isi); show();
-      btn.onclick = () => { if (busy) return; sc.full = !sc.full; show(); jump((sc.a + sc.b) / 2); };
-      return [btn];
-    }));
     draw(0);
-    $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${r.slot} foto, atau cukup satu. Yang kosong ikut foto sebelumnya.`;
+    $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${media.length} foto, atau cukup satu. Yang kosong ikut foto sebelumnya.`;
   } catch (e) { $("st").textContent = e.message; }
   busy = false; $("scan").disabled = false;
 }
@@ -272,6 +299,7 @@ async function prepare(v) {
   let slot = 0;
   scenes.forEach((sc, i) => {
     const same = scenes.slice(0, i).find((o) => o.parts === sc.parts && motion(o.info[0].n, sc.info[0].n).e < 0.45);
+    sc.same = same; sc.glue = i > 0 && same === scenes[i - 1]; sc.mode = sc.parts > 1 ? "split" : "full";
     sc.first = same ? same.first : slot++;
   });
   return slot;
@@ -279,7 +307,7 @@ async function prepare(v) {
 
 // samakan warna foto lu dengan warna adegan aslinya
 function graded(el, sc, k) {
-  const h = Math.round(H / (sc.full ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
+  const h = Math.round(H / (sc.mode === "full" ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
   cover(x, el, 0, 0, W * 2, h, 1);
   const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[k].rgb;
   for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
@@ -305,16 +333,16 @@ function draw(t) {
   if (!scenes.length || t < scenes[0].a - 0.2) return; // intro asli dibiarkan
   let n = 0;
   while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
-  const sc = scenes[n], ph = h / (sc.full ? 1 : sc.parts);
-  for (let k = 0; k < (sc.full ? 1 : sc.parts); k++) {
-    const el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+  const sc = scenes[n], ph = h / (sc.mode === "full" ? 1 : sc.parts);
+  for (let k = 0; k < (sc.mode === "full" ? 1 : sc.parts); k++) {
+    const at = sc.first + Math.min(k, sc.n - 1), el = media.slice(0, at + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
     const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
     m.s = Math.max(1, m.s);
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
     const dx = clamp(m.x / 36), dy = clamp(m.y / 64);
 
-    const key = sc.first + "-" + k + (sc.full ? "f" : "");
+    const key = at + "-" + k + "-" + scenes.indexOf(sc) + sc.mode;
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
     g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
