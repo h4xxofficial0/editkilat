@@ -181,7 +181,7 @@ function relayout() {
       b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
       box.append(b);
     };
-    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Efek potong"]])
+    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Duplikat"]])
       chip(text, sc.mode === m, () => (sc.mode = m));
     pic.onclick = () => jump((sc.a + sc.b) / 2);
     card.append(pic, box);
@@ -355,14 +355,15 @@ function draw(t) {
     const at = sc.first + Math.min(k, sc.n - 1), el = media.slice(0, at + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
     const cur = small(fc, k, sc.parts), m = motion(sc.info[k].n, cur.n);
-    const q = steady(n + "-" + k, t, m);
+    const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
     m.s = q.s;
     const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
     const dx = clamp(q.x), dy = clamp(q.y);
 
     const key = at + "-" + k + "-" + scenes.indexOf(sc) + sc.mode;
     if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
-    g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
+    const f = k ? Math.round(ph * 0.18) : 0; // lebar leburan sambungan
+    g.save(); g.beginPath(); g.rect(0, k * ph - f, w, ph + f); g.clip();
     g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
     const zw = w * m.s, zh = ph * m.s;
     let pic = cache.get(key).c;
@@ -372,7 +373,15 @@ function draw(t) {
       ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
       pic = tiny;
     }
-    g.drawImage(pic, (w - zw) / 2 + dx * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    if (!f) g.drawImage(pic, (w - zw) / 2 + dx * w, (ph - zh) / 2 + dy * ph, zw, zh);
+    else { // salinan di bawah: atasnya dipudarkan supaya menyatu dengan yang atas
+      const lay = mk(w, Math.round(ph + f)), x = ctx(lay), grow = (ph + f) / ph;
+      x.drawImage(pic, (w - zw * grow) / 2 + dx * w, (lay.height - zh * grow) / 2 + dy * ph, zw * grow, zh * grow);
+      const fade = x.createLinearGradient(0, 0, 0, f * 2);
+      fade.addColorStop(0, "transparent"); fade.addColorStop(1, "#000");
+      x.globalCompositeOperation = "destination-in"; x.fillStyle = fade; x.fillRect(0, 0, w, lay.height);
+      g.drawImage(lay, 0, k * ph - f);
+    }
     g.filter = "none"; g.fillStyle = "#fff";
     // bingkai cuma dipasang kalau dua sisi berhadapan sama-sama putih dan cukup tebal
     const e = cur.edge.map((v, i) => (v - sc.info[k].edge[i] > 0.05 ? v : 0));
