@@ -45,50 +45,13 @@ button:active,.btn:active{transform:scale(.98)}
 #mode .adg button{display:inline-block;width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.85rem;border-radius:99px;border-width:1px}
 #mode .adg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#111210}
 </style>
-
-<style>
-/* Template Viral inspired redesign — EditKilat original branding */
-:root{color-scheme:dark;--bg:#09090a;--paper:#1a1a1d;--ink:#f4f4f5;--mute:#9b9ba4;--ac:#d7ff3a;--line:#303034}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 'Archivo',system-ui,sans-serif;padding:16px 14px 56px;letter-spacing:-.01em}
-main{max-width:680px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;background:#111113;padding:15px 18px;font-size:1rem;letter-spacing:-.04em}
-header b{color:var(--ac)}
-header:after{content:'BETA · VIDEO MAKER';font:10px/1.2 monospace;letter-spacing:.08em;color:var(--mute);background:#1a1a1d;border:1px solid var(--line);padding:7px 9px;border-radius:30px}
-#versi{color:var(--mute);font:11px monospace;margin:12px 2px}
-h1{font-size:clamp(3.2rem,13vw,6.5rem);font-weight:900;font-stretch:100%;letter-spacing:-.09em;line-height:.88;text-transform:none;margin:30px 0 18px;max-width:620px}
-h1 br{display:block}
-.sub{font-size:1.05rem;color:var(--mute);max-width:440px}
-h2{font-size:1rem;letter-spacing:-.03em;border-top:1px solid var(--line);padding-top:18px;margin:30px 0 14px}
-h2 span{background:var(--ac);color:#09090a;border-radius:50%;width:25px;height:25px;display:grid;place-items:center;font:12px monospace}
-input[type=url],select,button,.btn{font:inherit;font-weight:650;color:var(--ink);background:#1a1a1d;border:1px solid #3a3a40;border-radius:12px;padding:14px 16px;margin-top:9px;text-align:center;text-decoration:none;cursor:pointer;min-height:50px}
-input[type=url]{text-align:left;font-weight:400;background:#111113}
-button.main,a.btn{background:var(--ac);border-color:var(--ac);color:#09090a;font-weight:850}
-button:disabled{opacity:.45}
-:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
-#st{margin-top:16px;padding:14px 15px;border:1px solid #303034;border-radius:12px;background:#111113;color:var(--mute);font-weight:550}
-#bar{display:flex;gap:5px;margin-top:14px;overflow:hidden;border-radius:8px}#bar i{font:11px monospace;background:var(--ac);color:#09090a;padding:8px 4px;min-width:0;overflow:hidden;white-space:nowrap}
-#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px}
-#slots label{aspect-ratio:1;border-radius:16px;border:1px dashed #55555c;background:#151517 center/cover;display:grid;place-items:center;font-weight:800;font-size:1.8rem;color:var(--mute);cursor:pointer}
-#slots label.pakai{border-style:solid;opacity:.8}
-canvas{display:block;width:min(100%,280px);margin:0 auto 8px;background:#08041c;border:1px solid var(--line);border-radius:12px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cmp figcaption{font-weight:700;font-size:.8rem;color:var(--mute);margin-bottom:8px}.cmp figure:last-child figcaption{color:var(--ac)}.cmp canvas{width:100%;border-width:1px;margin:0}
-#seek{width:100%;accent-color:var(--ac);margin:12px 0 4px;height:32px}
-.atur{display:block;margin:18px 0;color:var(--mute);font-size:.9rem}.atur b{color:var(--ac)}.atur input{width:100%;accent-color:var(--ac)}
-#mode .adg{display:flex;gap:12px;background:#151517;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
-.adg canvas{width:56px;height:100px;margin:0;border:0;border-radius:8px;flex:none}.adg strong{display:block;font-size:.9rem;color:var(--ink)}
-#mode .adg button{display:inline-block;width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.8rem;border-radius:99px;border-width:1px;min-height:0}
-#mode .adg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#09090a}
-#raw,#out{margin-top:10px}#raw a,#out a{display:block}
-@media(min-width:600px){body{padding:24px 22px 70px}h1{margin-top:42px}h2{margin-top:38px}}
-</style>
-
 </head>
 <body>
 <main>
 <header>Edit<b>Kilat</b></header>
-<p id="versi">Versi 7 (27 Des 2026)</p>
-<h1>Template video.<br><span style="color:var(--ac)">Foto kamu.</span></h1>
-<p class="sub">Masukkan video template, ganti adegannya dengan foto kamu, lalu buat dan unduh hasilnya.</p>
+<p id="versi">Versi 8 (27 Des 2026)</p>
+<h1>Ganti foto.<br>Jadi video.</h1>
+<p class="sub">Tempel link template, isi fotonya, unduh hasilnya.</p>
 <h2>Template <span>1</span></h2>
 <input type="url" id="link" placeholder="Link TikTok" aria-label="Link TikTok">
 <button id="scan" class="main">Deteksi adegan</button>
@@ -681,7 +644,7 @@ function kotakPutih() {
   const lebar = cari(180, 320, isi), tinggi = cari(320, 180, (r, c) => isi(c, r));
   if (!lebar || !tinggi) return null;
   const [l, r] = lebar, [t, b] = tinggi;
-  if (!(l > 12 && r < 168 && t > 16 && b < 304)) return null;
+  if (!((l > 12 && r < 168) || (t > 16 && b < 304))) return null;
   // kemiringan dibaca dari tepi atas: median kemiringan antar titik
   const titik = [];
   for (let c = Math.round(l + (r - l) * 0.3); c < l + (r - l) * 0.7; c++) {
@@ -937,6 +900,57 @@ async function bukaFeed() {
   }));
 }
 $("versi").after(Object.assign(tombol("Jelajah template", bukaFeed), { className: "main" }));
+</script>
+<script>
+// bentuk apa pun di latar putih: sempit, trapesium, mengecil
+const kotakDulu = kotakPutih;
+function garis(titik) { // garis lurus y -> x, plus berapa persen titik yang menempel
+  const n = titik.length;
+  let sy = 0, sx = 0, yy = 0, yx = 0;
+  for (const [y, x] of titik) { sy += y; sx += x; yy += y * y; yx += y * x; }
+  const m = (n * yx - sy * sx) / (n * yy - sy * sy || 1), c = (sx - m * sy) / n;
+  return { m, c, pas: titik.filter(([y, x]) => Math.abs(m * y + c - x) < 4).length / n };
+}
+kotakPutih = () => {
+  const k = kotakDulu();
+  if (!k || k.kiri) return k;
+  const d = ctx(kecil).getImageData(0, 0, 180, 320).data, kiri = [], kanan = [];
+  const isi = (x, y) => { const i = (y * 180 + x) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const atas = (k.y - k.h / 2) * 320, tinggi = k.h * 320;
+  for (let y = Math.max(0, Math.round(atas + tinggi * 0.15)); y < Math.min(320, atas + tinggi * 0.85); y++) {
+    let a = 0, b = 179;
+    while (a < 180 && !isi(a, y)) a++;
+    while (b > a && !isi(b, y)) b--;
+    if (a < b) { kiri.push([y, a]); kanan.push([y, b + 1]); }
+  }
+  if (kiri.length < 20) return null;
+  const L = garis(kiri), R = garis(kanan);
+  if (L.pas < 0.75 || R.pas < 0.75) return null; // tepinya tidak lurus, berarti cuma foto berlatar putih
+  k.kiri = L; k.kanan = R;
+  // kalau dua tepi tidak sejajar, itu trapesium, bukan putaran
+  if (Math.abs(L.m - R.m) > 0.05) k.a = 0;
+  return k;
+};
+const drawDulu = draw, komposit = mk(360, 640);
+draw = (t) => {
+  drawDulu(t);
+  if (!src || !scenes.length || t < scenes[0].a - 0.2) return;
+  const k = kotakPutih();
+  if (!k || k.a) return; // yang miring sudah ditangani
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+  if (!el) return;
+  const jumlah = sc.mode === "full" ? 1 : 2, x = komposit.getContext("2d");
+  for (let i = 0; i < jumlah; i++) cover(x, el, 0, (i * 640) / jumlah, 360, 640 / jumlah, 1);
+  const w = cv.width, h = cv.height, atas = (k.y - k.h / 2) * h, tinggi = k.h * h, baris = 160;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < baris; i++) {
+    const y = atas + (i * tinggi) / baris, yk = (y / h) * 320;
+    const a = ((k.kiri.m * yk + k.kiri.c) / 180) * w, b = ((k.kanan.m * yk + k.kanan.c) / 180) * w;
+    g.drawImage(komposit, 0, (i * 640) / baris, 360, 640 / baris, a, y, Math.max(1, b - a), tinggi / baris + 1);
+  }
+};
 </script>
 </body>
 </html>
