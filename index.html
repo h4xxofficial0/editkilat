@@ -2,428 +2,166 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EditKilat Pro — peniru edit viral</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;600;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditKilat: ganti foto, jadi video</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
-:root{
-  color-scheme:light dark;
-  --bg:#0a0a0f; --paper:#15151f; --paper2:#1d1d2b; --ink:#f4f4ff; --mute:#8a8aa8;
-  --ac:#ff2d6f; --ac2:#7c3aed; --kilat:#ffd81f; --ok:#22c55e;
-  --shadow:0 10px 40px #0008;
-  --r:16px;
-}
-@media(prefers-color-scheme:light){
-  :root{--bg:#f4f4fb;--paper:#fff;--paper2:#f0f0f8;--ink:#0f0f1a;--mute:#5a5a7a;--shadow:0 10px 30px #0002}
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  background:var(--bg);color:var(--ink);
-  font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;
-  padding:16px 14px 140px;max-width:560px;margin:auto;
-  overflow-x:hidden;
-}
-h1,h2,h3,.brand{font-family:Archivo,Inter,sans-serif;font-weight:900}
-.brand{
-  display:inline-flex;align-items:center;gap:8px;
-  background:linear-gradient(135deg,var(--ac),var(--ac2));
-  color:#fff;padding:8px 16px;border-radius:99px;font-size:.95rem;
-  font-stretch:110%;letter-spacing:-.01em;
-  box-shadow:0 4px 16px #ff2d6f55;
-}
-.brand b{color:var(--kilat)}
-h1{
-  font-size:clamp(2.2rem,11vw,3.4rem);font-stretch:72%;
-  line-height:.95;letter-spacing:-.03em;margin:24px 0 8px;
-  background:linear-gradient(120deg,var(--ink) 30%,var(--ac) 70%,var(--ac2));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.sub{color:var(--mute);font-size:.95rem}
-h2{
-  display:flex;align-items:center;gap:10px;
-  font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;
-  margin:28px 0 12px;color:var(--mute);font-stretch:110%;
-}
-h2 span{
-  background:var(--kilat);color:#111;
-  width:24px;height:24px;border-radius:50%;
-  display:grid;place-items:center;font-size:.8rem;font-weight:900;
-}
-input,select,button,.btn{
-  width:100%;font:inherit;color:var(--ink);background:var(--paper);
-  border:1.5px solid transparent;border-radius:var(--r);
-  padding:14px 16px;margin-top:8px;
-  transition:transform .12s,border-color .15s,background .15s;
-}
-input[type=url],input[type=text]{font-weight:500}
-input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--ac)}
-button,.btn{
-  cursor:pointer;font-weight:700;text-align:center;text-decoration:none;
-  display:block;user-select:none;
-}
-button:active,.btn:active{transform:scale(.97)}
-button.main,.btn.main{
-  background:linear-gradient(135deg,var(--ac),var(--ac2));
-  border-color:transparent;color:#fff;
-  box-shadow:0 6px 20px #ff2d6f44;
-}
-button.ghost{background:var(--paper2);border-color:transparent}
-button:disabled{opacity:.45;cursor:not-allowed}
-#st{
-  margin-top:14px;padding:12px 14px;
-  background:var(--paper);border-radius:var(--r);
-  border-left:3px solid var(--ac);
-  font-weight:600;font-size:.9rem;
-}
-#bar{display:flex;gap:4px;margin-top:12px;height:32px}
-#bar i{
-  font-style:normal;font-size:.7rem;font-weight:800;
-  background:var(--paper2);color:var(--ink);
-  border-radius:8px;display:grid;place-items:center;
-  min-width:0;overflow:hidden;white-space:nowrap;
-  cursor:pointer;transition:background .15s;
-}
-#bar i:hover{background:var(--ac);color:#fff}
-#slots{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
-  gap:12px;
-}
-#slots label{
-  aspect-ratio:1;border-radius:50%;
-  border:2.5px solid var(--ac);
-  background:var(--paper2) center/cover;
-  display:grid;place-items:center;
-  font-weight:900;font-size:1.6rem;cursor:pointer;
-  transition:transform .15s,border-color .2s;
-  position:relative;overflow:hidden;
-}
-#slots label:hover{transform:scale(1.05)}
-#slots label.pakai{border-color:var(--ok);border-style:solid;opacity:.7}
-#slots label.pakai::after{
-  content:"✓";position:absolute;inset:auto 0 0 0;
-  background:var(--ok);color:#fff;font-size:.7rem;
-  text-align:center;padding:2px;
-}
-canvas{display:block;border-radius:12px;background:#000}
+:root{color-scheme:light dark;--bg:#e9eae6;--paper:#fff;--ink:#111210;--mute:#5d605a;--ac:#ff4a1c}
+@media(prefers-color-scheme:dark){:root{--bg:#111210;--paper:#1b1d19;--ink:#f1f2ec;--mute:#a3a69d}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;padding:20px 18px 48px}
+main{max-width:440px;margin:auto}
+header{font-weight:900;font-stretch:125%;font-size:1.05rem;border-bottom:3px solid var(--ink);padding-bottom:10px}
+header b{color:var(--ac)}
+h1{font-size:clamp(3rem,15vw,4.4rem);font-weight:900;font-stretch:65%;line-height:.92;text-transform:uppercase;margin:28px 0 12px}
+.sub{color:var(--mute)}
+h2{display:flex;justify-content:space-between;font-size:1rem;border-top:1px solid var(--ink);padding-top:10px;margin:32px 0 12px}
+h2 span{color:var(--ac)}
+input[type=file]{display:none}
+input[type=url],select,button,.btn{display:block;width:100%;font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:14px;margin-top:8px;text-align:center;text-decoration:none;cursor:pointer}
+input[type=url]{text-align:left;font-weight:400}
+button.main,a.btn{background:var(--ac);border-color:var(--ac);color:#111210;font-weight:800}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+#st{margin-top:14px;padding-left:10px;border-left:4px solid var(--ac);font-weight:600}
+#bar{display:flex;gap:3px;margin-top:14px}
+#bar i{font-style:normal;font-size:.75rem;font-weight:800;background:var(--ink);color:var(--bg);padding:6px 4px;min-width:0;overflow:hidden;white-space:nowrap}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px}
+#slots label{aspect-ratio:1;border-radius:50%;border:2px dashed var(--ink);background:var(--paper) center/cover;display:grid;place-items:center;font-weight:900;font-stretch:65%;font-size:2rem;cursor:pointer}
+canvas{display:block;width:min(100%,280px);margin:0 auto 8px;background:#08041c;border:8px solid var(--ink);border-radius:8px}
+main{max-width:520px}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cmp figure{position:relative}
-.cmp figcaption{
-  font-weight:800;font-size:.72rem;text-transform:uppercase;
-  letter-spacing:.06em;margin-bottom:6px;color:var(--mute);
-}
+.cmp figcaption{font-weight:900;font-stretch:125%;font-size:.8rem;margin-bottom:6px}
 .cmp figure:last-child figcaption{color:var(--ac)}
-.cmp canvas{width:100%;border:3px solid var(--paper);box-shadow:var(--shadow)}
-#seek{width:100%;accent-color:var(--ac);margin:12px 0;height:28px}
-.atur{display:block;margin-top:10px;font-size:.85rem}
-.atur b{color:var(--ac)}
-.atur input{width:100%;accent-color:var(--ac);padding:0;background:none;border:none}
-.preset{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;
-}
-.preset button{
-  padding:10px 6px;font-size:.72rem;margin:0;
-  background:var(--paper2);border-radius:12px;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-}
-.preset button[aria-pressed=true]{
-  background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;
-}
-.preset .ic{font-size:1.4rem}
-#mode .adg{
-  display:flex;gap:12px;background:var(--paper);border-radius:14px;
-  padding:10px;margin-top:10px;align-items:center;
-}
-#mode .adg canvas{width:56px;height:100px;border:0;border-radius:8px;flex:none}
-#mode .adg strong{display:block;font-size:.85rem;margin-bottom:4px}
-#mode .adg button{
-  display:inline-block;width:auto;padding:6px 12px;margin:4px 4px 0 0;
-  font-size:.75rem;border-radius:99px;background:var(--paper2);
-}
-#mode .adg button[aria-pressed=true]{
-  background:var(--ac);color:#fff;
-}
-#make{
-  position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));
-  width:auto;max-width:532px;margin:auto;padding:18px;
-  z-index:2;font-size:1rem;
-  box-shadow:0 10px 30px #000a;
-}
-#out{margin-top:12px}
-#out .btn{margin-top:8px}
-#versi{font-size:.75rem;color:var(--mute);margin:8px 0 0}
-.tabs{display:flex;gap:6px;margin-top:8px;background:var(--paper2);padding:4px;border-radius:12px}
-.tabs button{margin:0;padding:8px;background:none;border-radius:8px;font-size:.78rem}
-.tabs button[aria-pressed=true]{background:var(--ac);color:#fff}
-#crop{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:16px}
-#crop>div{max-width:420px;margin:auto}
-#crop canvas{width:auto;max-width:100%;max-height:44vh;margin:auto}
-#crop label{display:block;margin-top:8px;font-size:.85rem}
-#crop input{width:100%;accent-color:var(--ac)}
-#crop button{margin-top:10px}
-#feed{position:fixed;inset:0;z-index:6;background:#000;color:#fff;overflow-y:auto;scroll-snap-type:y mandatory}
-#feed section{height:100%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
-#feed video{flex:1;min-height:0;width:100%;object-fit:contain;border-radius:12px}
-#feed strong{margin:8px 0;font-size:.9rem}
-#feed .tutup{position:absolute;top:12px;left:12px;width:auto;padding:8px 14px;z-index:1;background:#000a;color:#fff;border-radius:99px}
-#alat,.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-#alat button,.baris button{width:auto;padding:6px 12px;font-size:.75rem;margin:0;border-radius:99px}
-.baris span{flex:1;min-width:6rem;font-weight:600;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{
-  display:inline-block;font-size:.65rem;font-weight:800;
-  padding:2px 6px;border-radius:99px;background:var(--ac);color:#fff;
-  margin-left:6px;vertical-align:middle;letter-spacing:.04em;
-}
+.cmp canvas{width:100%;border-width:3px;margin:0}
+#seek{width:100%;accent-color:var(--ac);margin:12px 0 4px;height:32px}
+#bar i{cursor:pointer}
+input[type=url],select,button,.btn{border-radius:10px;transition:transform .1s}
+button:active,.btn:active{transform:scale(.98)}
+#slots label.pakai{opacity:.55;border-style:solid}
+.adg{display:flex;gap:12px;background:var(--paper);border-radius:14px;padding:10px;margin-top:10px}
+.adg canvas{width:56px;height:100px;margin:0;border:0;border-radius:8px;flex:none}
+.adg strong{display:block;font-size:.9rem}
+#mode .adg button{display:inline-block;width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.85rem;border-radius:99px;border-width:1px}
+#mode .adg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#111210}
 </style>
 </head>
 <body>
-<div class="brand">Edit<b>Kilat</b> <span class="badge">PRO</span></div>
-<p id="versi">v9 · engine baru · 100% client-side</p>
-<h1>Edit viral.<br>Tanpa aplikasi.</h1>
-<p class="sub">Tempel link, isi foto, pilih gaya. Keluar video siap unggah.</p>
-
+<main>
+<header>Edit<b>Kilat</b></header>
+<p id="versi">Versi 11 (28 Des 2026)</p>
+<h1>Ganti foto.<br>Jadi video.</h1>
+<p class="sub">Tempel link template, isi fotonya, unduh hasilnya.</p>
 <h2>Template <span>1</span></h2>
-<input type="url" id="link" placeholder="https://tiktok.com/..." inputmode="url" autocomplete="off">
-<div class="tabs" id="srcTab">
-  <button data-src="link" aria-pressed="true">Link TikTok</button>
-  <button data-src="file" aria-pressed="false">File video</button>
-</div>
-<button id="scan" class="main" hidden>Deteksi adegan</button>
-<label class="btn" id="pilihFile" hidden>Pilih video<input type="file" id="file" accept="video/*" hidden></label>
+<input type="url" id="link" placeholder="Link TikTok" aria-label="Link TikTok">
+<button id="scan" class="main">Deteksi adegan</button>
+<label class="btn">Pilih video<input type="file" id="file" accept="video/*"></label>
 <p id="st" role="status">Mulai dari link atau file video.</p>
 <div id="bar"></div>
 <div id="raw"></div>
-
-<h2>Foto kamu <span>2</span></h2>
+<h2>Foto lu <span>2</span></h2>
 <div id="slots"></div>
 <div id="mode"></div>
-
-<h2>Gaya edit <span>3</span></h2>
-<div class="preset" id="preset">
-  <button data-p="viral" aria-pressed="true"><span class="ic">🔥</span>Viral</button>
-  <button data-p="cinema" aria-pressed="false"><span class="ic">🎬</span>Cinema</button>
-  <button data-p="retro" aria-pressed="false"><span class="ic">📼</span>Retro</button>
-  <button data-p="clean" aria-pressed="false"><span class="ic">✨</span>Clean</button>
-</div>
-<label class="atur">Intensitas efek: <b id="fxTeks">100%</b>
-  <input type="range" id="fx" min="0" max="1.5" step="0.05" value="1">
-</label>
-<label class="atur">Kecepatan gerak: <b id="spdTeks">1×</b>
-  <input type="range" id="spd" min="0.5" max="1.5" step="0.05" value="1">
-</label>
-<label class="atur">Majukan gambar: <b id="majuTeks">0.2 detik</b>
-  <input type="range" id="maju" min="0" max="0.8" step="0.05" value="0.2">
-</label>
-
-<h2>Hasil <span>4</span></h2>
+<h2>Hasil <span>3</span></h2>
 <div class="cmp">
-  <figure><figcaption>Asli</figcaption><canvas id="ori" width="360" height="640"></canvas></figure>
-  <figure><figcaption>Punya kamu</figcaption><canvas id="cv" width="720" height="1280"></canvas></figure>
+<figure><figcaption>Asli</figcaption><canvas id="ori" width="360" height="640"></canvas></figure>
+<figure><figcaption>Punya lu</figcaption><canvas id="cv" width="720" height="1280"></canvas></figure>
 </div>
-<input type="range" id="seek" min="0" max="1" step="0.05" value="0">
-<select id="q">
-  <option value="720">HD 720p · 5 Mbps</option>
-  <option value="1080" selected>Full HD 1080p · 12 Mbps</option>
-</select>
-<select id="fps">
-  <option value="30">30 fps</option>
-  <option value="60" selected>60 fps</option>
-</select>
-<button id="play">▶ Preview</button>
-<button id="make" class="main">⬇ Buat video</button>
+<input type="range" id="seek" min="0" max="1" step="0.05" value="0" aria-label="Geser waktu">
+<select id="q" aria-label="Kualitas"><option value="720">HD 720p</option><option value="1080">Full HD 1080p</option></select>
+<label class="atur">Majukan gambar: <b id="majuTeks">0.2 detik</b>
+<input type="range" id="maju" min="0" max="0.8" step="0.05" value="0.2" oninput="$('majuTeks').textContent = this.value + ' detik'"></label>
+<select id="fps" aria-label="Frame per detik"><option value="30">30 fps</option><option value="60">60 fps</option></select>
+<button id="play">Preview</button>
+<button id="make" class="main">Buat video</button>
 <div id="out"></div>
-
-<div id="crop" hidden><div>
-  <canvas id="cropCv"></canvas>
-  <label>Perbesar<input type="range" id="cz" min="1" max="3" step="0.02" value="1"></label>
-  <label>Geser samping<input type="range" id="cx" min="0" max="1" step="0.01" value="0.5"></label>
-  <label>Geser atas-bawah<input type="range" id="cy" min="0" max="1" step="0.01" value="0.3"></label>
-  <button id="cropOk" class="main">Pakai potongan ini</button>
-  <button id="cropBatal" class="ghost">Batal</button>
-</div></div>
-<div id="feed" hidden></div>
-
+</main>
 <script>
-/* ============================================================
-   EDITKILAT PRO — Engine
-   Modul: util, media, detect, motion, grade, fx, render, export
-   ============================================================ */
-const $ = (id) => document.getElementById(id);
-const cv = $("cv"), g = cv.getContext("2d", { alpha: false });
-const ori = $("ori"), og = ori.getContext("2d");
-const findLast = (arr, pred) => {
-  for (let i = arr.length - 1; i >= 0; i--) if (pred(arr[i], i, arr)) return arr[i];
-};
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
-const ctx = (c) => c.getContext("2d", { willReadFrequently: true });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const fmt = (n, d = 1) => Number(n).toFixed(d);
-
-/* ---------- State ---------- */
+const $ = (id) => document.getElementById(id), cv = $("cv"), g = cv.getContext("2d");
 let media = [], scenes = [], END = 0, song = null;
-let src = null, W = 360, H = 640;
-let busy = false, presetName = "viral", fxIntensity = 1, speedMul = 1;
-let canvasPreset = null;
+let busy = false;
 
-/* ---------- Preset gaya ---------- */
-const PRESETS = {
-  viral: {
-    label: "Viral",
-    grade: { sat: 1.15, contrast: 1.12, bright: 1.02, warmth: 0.06, vignette: 0.22, grain: 0.04, chroma: 0.6 },
-    fx: { flash: true, shake: 0.4, zoomPulse: 0.06, rgbSplit: 0.5, glitch: 0.15 },
-    trans: "zoom",
-  },
-  cinema: {
-    label: "Cinema",
-    grade: { sat: 0.92, contrast: 1.18, bright: 0.98, warmth: -0.04, vignette: 0.42, grain: 0.08, chroma: 0.3 },
-    fx: { flash: false, shake: 0.15, zoomPulse: 0.03, rgbSplit: 0.15, glitch: 0 },
-    trans: "fade",
-  },
-  retro: {
-    label: "Retro",
-    grade: { sat: 0.85, contrast: 1.05, bright: 1.05, warmth: 0.14, vignette: 0.35, grain: 0.16, chroma: 0.8 },
-    fx: { flash: true, shake: 0.6, zoomPulse: 0.05, rgbSplit: 0.9, glitch: 0.5 },
-    trans: "slide",
-  },
-  clean: {
-    label: "Clean",
-    grade: { sat: 1.05, contrast: 1.06, bright: 1.01, warmth: 0.02, vignette: 0.12, grain: 0.02, chroma: 0 },
-    fx: { flash: false, shake: 0.08, zoomPulse: 0.02, rgbSplit: 0, glitch: 0 },
-    trans: "fade",
-  },
-};
-
-/* ---------- Build canvas preset (vignette + grain) ---------- */
-function buildCanvasPreset() {
-  const p = PRESETS[presetName];
-  const v = mk(720, 1280), vx = v.getContext("2d");
-  // vignette
-  const grad = vx.createRadialGradient(360, 640, 200, 360, 640, 820);
-  grad.addColorStop(0, "rgba(0,0,0,0)");
-  grad.addColorStop(1, `rgba(0,0,0,${p.grade.vignette * fxIntensity})`);
-  vx.fillStyle = grad; vx.fillRect(0, 0, 720, 1280);
-  canvasPreset = v;
-}
-
-/* ---------- Thumbnail ---------- */
 function thumb(label, el) {
-  const t = mk(144, 144);
+  const t = document.createElement("canvas"); t.width = t.height = 144;
   cover(t.getContext("2d"), el, 0, 0, 144, 144, 1);
   label.style.backgroundImage = `url(${t.toDataURL()})`;
   label.firstChild.textContent = "";
 }
-
-/* ---------- Slots ---------- */
 function bubbles(count) {
   const old = media;
   media = Array.from({ length: count }, (_, i) => old[i] || null);
-  const wrap = $("slots"); wrap.replaceChildren();
+  $("slots").replaceChildren();
   media.forEach((_, i) => {
-    const label = document.createElement("label"), input = document.createElement("input");
-    input.type = "file"; input.multiple = true; input.accept = "image/*,video/*";
-    label.append(String(i + 1), input);
-    input.onchange = () => {
-      const [f, ...more] = input.files;
-      if (!f) return;
-      more.forEach((x, n) => {
-        const next = wrap.querySelectorAll("input")[i + n + 1];
-        if (!next) return;
-        const dt = new DataTransfer(); dt.items.add(x); next.files = dt.files; next.onchange();
-      });
-      const video = f.type.startsWith("video");
-      const el = document.createElement(video ? "video" : "img");
-      el.src = URL.createObjectURL(f);
-      const ready = () => {
-        media[i] = el; thumb(label, el);
-        label.classList.add("pakai");
-        isiAlat();
-        const sc = scenes.find((s) => i >= s.first && i < s.first + s.n);
-        if (sc && src) seek(src, (sc.a + sc.b) / 2).then(() => draw(src.currentTime));
-      };
-      if (video) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = ready; el.load(); }
-      else el.onload = ready;
+  const label = document.createElement("label"), input = document.createElement("input");
+  input.type = "file"; input.multiple = true; input.accept = "image/*";
+  label.append(String(i + 1), input);
+  input.onchange = () => {
+    const [f, ...more] = input.files;
+    if (!f) return;
+    more.forEach((x, n) => { // pilih beberapa sekaligus: isi bulatan berikutnya
+      const next = $("slots").querySelectorAll("input")[i + n + 1];
+      if (!next) return;
+      const dt = new DataTransfer(); dt.items.add(x); next.files = dt.files; next.onchange();
+    });
+    const video = f.type.startsWith("video");
+    const el = document.createElement(video ? "video" : "img");
+    el.src = URL.createObjectURL(f);
+    const ready = () => {
+      media[i] = el;
+      thumb(label, el);
+      const sc = scenes.find((s) => i >= s.first && i < s.first + s.n);
+      seek(src, (sc.a + sc.b) / 2).then(() => draw(src.currentTime));
     };
-    wrap.append(label);
-    if (media[i]) thumb(label, media[i]);
-  });
-}
-
-/* ---------- Toolbar per slot ---------- */
-const alat = Object.assign(document.createElement("div"), { id: "alat" });
-$("slots").after(alat);
-const tombol = (teks, aksi) => Object.assign(document.createElement("button"), {
-  type: "button", textContent: teks, onclick: () => busy || aksi()
+    if (video) { el.muted = el.loop = el.playsInline = true; el.onloadeddata = ready; el.load(); }
+    else el.onload = ready;
+  };
+  $("slots").append(label);
+  if (media[i]) thumb(label, media[i]);
 });
-function isiAlat() {
-  alat.replaceChildren(...media.flatMap((el, i) => !el ? [] : [
-    tombol(`Ganti ${i + 1}`, () => $("slots").querySelectorAll("input")[i].click()),
-    ...(el.tagName === "VIDEO" ? [] : [tombol(`Crop ${i + 1}`, () => bukaCrop(i))]),
-  ]));
 }
 
-/* ============================================================
-   DETEKSI ADEGAN (v2 — lebih sensitif, beat-aware)
-   ============================================================ */
 async function scan(blob) {
   const v = document.createElement("video");
   v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
   await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error("Video tidak bisa dibaca.")); v.load(); });
-  const c = mk(36, 64);
-  const x = c.getContext("2d", { willReadFrequently: true });
-  const frames = [];
-  const maxT = Math.min(v.duration, 90);
-  for (let t = 0.05; t < maxT; t += 0.15) {
-    if (Math.abs(v.currentTime - t) > 0.001) {
-      await new Promise((ok) => { v.onseeked = () => setTimeout(ok, 40); v.currentTime = t; });
-    }
+  const c = document.createElement("canvas"); c.width = 36; c.height = 64;
+  const x = c.getContext("2d", { willReadFrequently: true }), frames = [];
+  for (let t = 0.1; t < Math.min(v.duration, 60); t += 0.2) {
+    await new Promise((ok) => { v.onseeked = ok; v.currentTime = t; });
     x.drawImage(v, 0, 0, 36, 64);
-    const d = x.getImageData(0, 0, 36, 64).data;
-    const f = new Float32Array(2304);
+    const d = x.getImageData(0, 0, 36, 64).data, f = new Float32Array(2304);
     let sum = 0, sq = 0, dark = 0;
     for (let i = 0; i < 2304; i++) {
       f[i] = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
       sum += f[i]; sq += f[i] * f[i]; if (f[i] < 30) dark++;
     }
     const mean = sum / 2304, std = Math.sqrt(Math.max(0, sq / 2304 - mean * mean));
-    frames.push({
-      t: t - 0.05, f,
-      n: f.map((p) => (p - mean) / (std + 1)),
-      ok: std > 16 && dark < 1383,
-      light: mean, std,
-    });
+    frames.push({ t: t - 0.1, f, n: f.map((p) => (p - mean) / (std + 1)), ok: std > 18 && dark < 1383 });
   }
-  const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+  const diff = (a, b) => a.reduce((s, p, i) => s + Math.abs(p - b[i]), 0) / a.length;
   const segs = [];
-  let ref = null;
+  let ref;
   frames.forEach((fr, i) => {
     if (!fr.ok) return;
     const next = frames[i + 3];
-    const baru = !ref || (diff(fr.n, ref) > 0.55 && next?.ok && diff(next.n, ref) > 0.55);
-    if (baru) {
+    if (!ref || (diff(fr.n, ref) > 0.7 && next?.ok && diff(next.n, ref) > 0.7)) {
       segs.push({ a: fr.t, b: fr.t, list: [] });
       ref = (next || fr).n;
     }
     const s = segs[segs.length - 1];
-    s.b = fr.t + 0.15; s.list.push(fr.f);
+    s.b = fr.t + 0.2; s.list.push(fr.f);
   });
   const out = [];
   for (const s of segs) {
     const prev = out[out.length - 1];
-    if (s.b - s.a >= 0.8) out.push(s);
-    else if (prev && s.a - prev.b < 0.4) prev.b = s.b;
+    if (s.b - s.a >= 1) out.push(s);
+    else if (prev && s.a - prev.b < 0.5) prev.b = s.b;
   }
   if (!out.length) throw new Error("Tidak ada adegan foto yang terdeteksi.");
   let slot = 0;
   for (const s of out) {
-    // deteksi split (atas-bawah berbeda) via korelasi paruh
     const rows = Array.from({ length: 63 }, (_, y) => {
-      const v = s.list.map((f) => {
-        let d = 0;
-        for (let i = 0; i < 36; i++) if (i < 8 || i > 27) d += Math.abs(f[(y + 1) * 36 + i] - f[y * 36 + i]);
-        return d / 16;
-      });
+      const v = s.list.map((f) => { let d = 0; for (let i = 0; i < 36; i++) if (i < 8 || i > 27) d += Math.abs(f[(y + 1) * 36 + i] - f[y * 36 + i]); return d / 16; });
       return v.sort((a, b) => a - b)[v.length >> 1];
     });
     const edge = Math.max(...rows.slice(29, 35)), usual = [...rows].sort((a, b) => a - b)[31];
@@ -433,53 +171,88 @@ async function scan(blob) {
   return { out, slot, end: Math.min(v.duration, out[out.length - 1].b + 1.2) };
 }
 
-/* ============================================================
-   COLOR GRADING (LUT-like)
-   ============================================================ */
-function gradeColors(sc, imgData, k, intensity) {
-  const p = PRESETS[presetName].grade;
-  const d = imgData.data;
-  const sat = lerp(1, p.sat, intensity);
-  const con = lerp(1, p.contrast, intensity);
-  const br = lerp(1, p.bright, intensity);
-  const warm = p.warmth * intensity;
-  for (let i = 0; i < d.length; i += 4) {
-    let r = d[i] / 255, gr = d[i + 1] / 255, b = d[i + 2] / 255;
-    // brightness
-    r *= br; gr *= br; b *= br;
-    // contrast (pivot 0.5)
-    r = (r - 0.5) * con + 0.5;
-    gr = (gr - 0.5) * con + 0.5;
-    b = (b - 0.5) * con + 0.5;
-    // warmth
-    r += warm; b -= warm;
-    // saturation
-    const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
-    r = lum + (r - lum) * sat;
-    gr = lum + (gr - lum) * sat;
-    b = lum + (b - lum) * sat;
-    d[i] = clamp(r * 255, 0, 255);
-    d[i + 1] = clamp(gr * 255, 0, 255);
-    d[i + 2] = clamp(b * 255, 0, 255);
-  }
-  return imgData;
+function relayout() {
+  const slot = Math.max(...scenes.map((sc) => sc.first)) + 1;
+  bubbles(slot);
+  $("mode").replaceChildren(...scenes.map((sc, i) => {
+    const card = Object.assign(document.createElement("div"), { className: "adg" });
+    const pic = mk(72, 128); ctx(pic).drawImage(sc.ref, 0, 0, 72, 128);
+    const box = document.createElement("div");
+    box.append(Object.assign(document.createElement("strong"), { textContent: `Adegan ${i + 1} · foto ${sc.first + 1}` }));
+    const chip = (text, on, act) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+      b.setAttribute("aria-pressed", on);
+      b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
+      box.append(b);
+    };
+    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Dobel atas-bawah"]])
+      chip(text, sc.mode === m, () => (sc.mode = m));
+    pic.onclick = () => jump((sc.a + sc.b) / 2);
+    card.append(pic, box);
+    return card;
+  }));
 }
 
-/* ============================================================
-   MOTION TRACKING (2-level template matching)
-   ============================================================ */
+async function detect(getBlob) {
+  if (busy) return;
+  busy = true; $("scan").disabled = true;
+  $("st").textContent = "Mendeteksi, tunggu sebentar…";
+  try {
+    const blob = await getBlob(), r = await scan(blob);
+    const v = document.createElement("video");
+    v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
+    song = blob; scenes = r.out; END = r.end; src = v; cache.clear();
+    r.slot = await prepare(v);
+    media = []; relayout();
+    $("bar").replaceChildren(...scenes.map((c, i) => {
+      const seg = Object.assign(document.createElement("i"), { textContent: (i + 1) + " · " + (c.b - c.a).toFixed(1) + "s" });
+      seg.style.flex = c.b - c.a;
+      seg.onclick = () => jump((c.a + c.b) / 2);
+      return seg;
+    }));
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "video-asli.mp4", className: "btn", textContent: "Unduh video tanpa watermark" });
+    $("raw").replaceChildren(link);
+    cv.width = 720; cv.height = Math.round((720 * H) / W / 2) * 2;
+    draw(0);
+    $("st").textContent = `Ketemu ${scenes.length} adegan. Isi ${media.length} foto, atau cukup satu. Yang kosong ikut foto sebelumnya.`;
+  } catch (e) { $("st").textContent = e.message; }
+  busy = false; $("scan").disabled = false;
+}
+$("scan").onclick = () => detect(async () => {
+  const url = $("link").value.match(/https:\/\/\S+/)?.[0];
+  if (!url) throw new Error("Isi link TikTok dulu.");
+  const res = await fetch("/api/tiktok?type=sd&url=" + encodeURIComponent(url));
+  if (!res.ok) throw new Error("Video dari link gagal diambil.");
+  return res.blob();
+});
+$("file").onchange = () => { const f = $("file").files[0]; if (f) detect(async () => f); };
+
+function cover(c, el, x, y, w, h, zoom, dx = 0) {
+  const W = el.videoWidth || el.naturalWidth, H = el.videoHeight || el.naturalHeight;
+  const s = Math.max(w / W, h / H) * zoom;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.drawImage(el, x + (w - W * s) / 2 + dx, y + (h - H * s) / 2, W * s, H * s);
+  c.restore();
+}
+
+// Video asli jadi dasar: gerakan, warna, dan cahayanya ditiru ke foto lu
+let src = null, W = 360, H = 640;
+const mk = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const ctx = (c) => c.getContext("2d", { willReadFrequently: true });
+let fc = mk(W, H), wc = mk(W, H), fx = mk(W, H);
 const sm = mk(36, 64);
+const seek = (v, t) => new Promise((ok) => { if (Math.abs(v.currentTime - t) < 0.001) return ok(); v.onseeked = () => setTimeout(ok, 80); v.currentTime = t; });
+
 function small(c, k, n) {
   const x = ctx(sm), ph = c.height / n;
   x.drawImage(c, 0, k * ph, c.width, ph, 0, 0, 36, 64);
-  const d = x.getImageData(0, 0, 36, 64).data;
-  const g2 = new Float32Array(2304), rgb = [0, 0, 0];
-  let sum = 0, sq = 0, sat = 0;
+  const d = x.getImageData(0, 0, 36, 64).data, g2 = new Float32Array(2304), rgb = [0, 0, 0];
+  let sum = 0, sq = 0;
   for (let i = 0; i < 2304; i++) {
     for (let j = 0; j < 3; j++) rgb[j] += d[i * 4 + j] / 2304;
     const v = 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
     g2[i] = v; sum += v; sq += v * v;
-    sat += (Math.max(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) - Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2])) / 2304;
   }
   const m = sum / 2304, sd = Math.sqrt(Math.max(0, sq / 2304 - m * m)) + 1;
   let sharp = 0;
@@ -487,13 +260,21 @@ function small(c, k, n) {
   const white = (at, len) => { for (let j = 0; j < len; j++) if (g2[at(j)] < 240) return false; return true; };
   const margin = (at, len, max) => { let c = 0; while (c < max && white((j) => at(c, j), len)) c++; return c; };
   const edge = [
-    margin((c, j) => j * 36 + c, 64, 9) / 36,
-    margin((c, j) => j * 36 + 35 - c, 64, 9) / 36,
-    margin((c, j) => c * 36 + j, 36, 16) / 64,
-    margin((c, j) => (63 - c) * 36 + j, 36, 16) / 64,
+    margin((c, j) => j * 36 + c, 64, 9) / 36, margin((c, j) => j * 36 + 35 - c, 64, 9) / 36,
+    margin((c, j) => c * 36 + j, 36, 16) / 64, margin((c, j) => (63 - c) * 36 + j, 36, 16) / 64,
   ];
-  return { n: g2.map((v) => (v - m) / sd), rgb, light: m, sharp: sharp / 2304 / sd, edge, sat };
+  return { n: g2.map((v) => (v - m) / sd), rgb, light: m, sharp: sharp / 2304 / sd, edge };
 }
+
+// cari zoom dan geseran yang paling cocok antara frame acuan dan frame sekarang
+function colors(c) {
+  const x = ctx(sm);
+  x.drawImage(c, 0, 0, 36, 64);
+  const d = x.getImageData(0, 0, 36, 64).data, hist = new Float32Array(64);
+  for (let i = 0; i < d.length; i += 4) hist[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)] += 1 / 2304;
+  return hist;
+}
+const alike = (a, b) => a.reduce((n, v, i) => n + Math.min(v, b[i]), 0);
 
 function motion(ref, cur) {
   let best = { s: 1, x: 0, y: 0, e: Infinity };
@@ -507,31 +288,15 @@ function motion(ref, cur) {
     e = e / c + 0.04 * Math.abs(s - 1) + 0.003 * (Math.abs(x) + Math.abs(y));
     if (c > 200 && e < best.e) best = { s, x, y, e };
   };
-  // coarse
-  for (let s = 0.85; s <= 1.65; s += 0.1) for (let x = -8; x <= 8; x += 3) for (let y = -8; y <= 8; y += 3) test(s, x, y);
+  for (let s = 0.85; s <= 1.65; s += 0.08) for (let x = -8; x <= 8; x += 2) for (let y = -8; y <= 8; y += 2) test(s, x, y);
   const b = best;
-  // fine
-  for (let s = b.s - 0.05; s <= b.s + 0.051; s += 0.02)
-    for (let x = b.x - 1; x <= b.x + 1; x++)
-      for (let y = b.y - 1; y <= b.y + 1; y++) test(s, x, y);
+  for (let s = b.s - 0.04; s <= b.s + 0.041; s += 0.02) for (let x = b.x - 1; x <= b.x + 1; x++) for (let y = b.y - 1; y <= b.y + 1; y++) test(s, x, y);
   return best;
 }
 
-/* ============================================================
-   PREPARE — analisis per adegan
-   ============================================================ */
-const cache = new Map(), calm = new Map();
-let fc = mk(W, H), wc = mk(W, H);
-
-const seek = (v, t) => new Promise((ok) => {
-  if (Math.abs(v.currentTime - t) < 0.001) return ok();
-  v.onseeked = () => setTimeout(ok, 60);
-  v.currentTime = t;
-});
-
 async function prepare(v) {
   W = 360; H = Math.round((360 * v.videoHeight) / v.videoWidth / 2) * 2;
-  fc = mk(W, H); wc = mk(W, H);
+  fc = mk(W, H); wc = mk(W, H); fx = mk(W, H);
   for (const sc of scenes) {
     await seek(v, (sc.a + sc.b) / 2);
     sc.ref = mk(W, H); ctx(sc.ref).drawImage(v, 0, 0, W, H);
@@ -539,334 +304,110 @@ async function prepare(v) {
   }
   let slot = 0;
   scenes.forEach((sc, i) => {
-    const same = scenes.slice(0, i).find((o) => alike(o.hist || (o.hist = colors(sc.ref)), sc.hist));
+    sc.hist = colors(sc.ref);
+    const same = scenes.slice(0, i).find((o) => alike(o.hist, sc.hist) > 0.78);
     sc.mode = sc.parts > 1 ? "split" : "full";
     sc.first = same ? same.first : slot++;
     sc.n = 1;
-    sc.hist = sc.hist || colors(sc.ref);
   });
   return slot;
 }
 
-function colors(c) {
-  const x = ctx(sm);
-  x.drawImage(c, 0, 0, 36, 64);
-  const d = x.getImageData(0, 0, 36, 64).data, hist = new Float32Array(64);
-  for (let i = 0; i < d.length; i += 4)
-    hist[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)] += 1 / 2304;
-  return hist;
+// samakan warna foto lu dengan warna adegan aslinya
+function graded(el, sc, k) {
+  const h = Math.round(H / (sc.mode === "full" ? 1 : sc.parts)) * 2, c = mk(W * 2, h), x = ctx(c);
+  const iw = el.videoWidth || el.naturalWidth || el.width, ih = el.videoHeight || el.naturalHeight || el.height;
+  const z = Math.max((W * 2) / iw, h / ih); // potongan agak ke atas supaya muka tidak kepotong
+  x.drawImage(el, (W * 2 - iw * z) / 2, (h - ih * z) * 0.35, iw * z, ih * z);
+  const img = x.getImageData(0, 0, W * 2, h), d = img.data, mine = [0, 0, 0], want = sc.info[0].rgb;
+  for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) mine[j] += d[i + j] / (d.length / 4);
+  for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++)
+    d[i + j] = d[i + j] * (0.7 + 0.3 * Math.min(2, want[j] / (mine[j] + 1)));
+  x.putImageData(img, 0, 0);
+  return c;
 }
-const alike = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += Math.min(a[i], b[i]); return n; };
 
-/* ============================================================
-   MOTION SMOOTHING
-   ============================================================ */
+const cache = new Map(), calm = new Map();
+// redam kedutan: median 5 frame, perubahan kecil ditahan, tebakan yang ragu dibuang
 function steady(key, t, m) {
   let c = calm.get(key);
   if (!c || t < c.t || t - c.t > 0.25) calm.set(key, (c = { hist: [], s: 1, x: 0, y: 0 }));
   c.t = t;
   c.hist.push(m.e < 0.6 ? { s: Math.max(1, m.s), x: m.x / 36, y: m.y / 64 } : { s: 1, x: 0, y: 0 });
   if (c.hist.length > 5) c.hist.shift();
-  for (const [k, dead] of [["s", 0.04], ["x", 0.03], ["y", 0.02]]) {
-    const mid = c.hist.map((h) => h[k]).sort((a, b) => a - b)[c.hist.length >> 1];
-    const gap = mid - c[k];
+  for (const [k, dead] of [["s", 0.05], ["x", 0.035], ["y", 0.025]]) {
+    const mid = c.hist.map((h) => h[k]).sort((a, b) => a - b)[c.hist.length >> 1], gap = mid - c[k];
     if (Math.abs(gap) > dead) c[k] += gap * (Math.abs(gap) > 0.15 ? 1 : 0.5);
   }
   return c;
 }
-
-/* ============================================================
-   COVER / GRADE PER ELEMEN
-   ============================================================ */
-function cover(c, el, x, y, w, h, zoom, dx = 0, dy = 0) {
-  const W2 = el.videoWidth || el.naturalWidth || el.width;
-  const H2 = el.videoHeight || el.naturalHeight || el.height;
-  const s = Math.max(w / W2, h / H2) * zoom;
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
-  c.drawImage(el, x + (w - W2 * s) / 2 + dx, y + (h - H2 * s) / 2 + dy, W2 * s, H2 * s);
-  c.restore();
-}
-
-function graded(el, sc, k) {
-  const isVideo = el.tagName === "VIDEO";
-  const h = Math.round(H / (sc.mode === "full" ? 1 : sc.parts)) * 2;
-  const w = W * 2;
-  let c;
-  if (isVideo) {
-    c = el.kanvas || (el.kanvas = mk(w, h));
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  } else {
-    c = mk(w, h);
-  }
-  const x = ctx(c);
-  const iw = el.videoWidth || el.naturalWidth || el.width;
-  const ih = el.videoHeight || el.naturalHeight || el.height;
-  const z = Math.max(w / iw, h / ih);
-  // FACE-AWARE CROP: cenderung ke atas (muka biasanya di atas)
-  const bias = 0.28;
-  x.drawImage(el, (w - iw * z) / 2, (h - ih * z) * bias, iw * z, ih * z);
-  // grade
-  const img = x.getImageData(0, 0, w, h);
-  gradeColors(sc, img, k, fxIntensity);
-  x.putImageData(img, 0, 0);
-  return c;
-}
-
-/* ============================================================
-   FX RENDER — transisi, shake, RGB split, flash, dll.
-   ============================================================ */
-function easeOutBack(t) { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
-function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-
-function applyTransition(t, sc, w, h, drawContent) {
-  const p = PRESETS[presetName];
-  const local = t - sc.a;
-  const dur = Math.min(0.35, (sc.b - sc.a) * 0.25);
-  const inT = clamp(local / dur, 0, 1);
-  const outLocal = sc.b - t;
-  const outT = clamp(1 - outLocal / dur, 0, 1);
-  const fx = p.fx;
-  // zoom pulse halus sepanjang adegan
-  const pulse = 1 + Math.sin(local * 3) * 0.5 * (1 - Math.cos(local * 2)) * 0.008 * fx.zoomPulse * 10 * fxIntensity;
-  g.save();
-  g.translate(w / 2, h / 2);
-  // transisi masuk
-  if (p.trans === "zoom" && inT < 1) {
-    const s = lerp(1.15, 1, easeOutBack(inT));
-    g.scale(s, s);
-    g.globalAlpha = inT;
-  } else if (p.trans === "slide" && inT < 1) {
-    g.translate((1 - easeInOutQuad(inT)) * w * 0.4, 0);
-    g.globalAlpha = inT;
-  } else if (p.trans === "fade" && inT < 1) {
-    g.globalAlpha = inT;
-  }
-  // transisi keluar
-  if (outT > 0) {
-    if (p.trans === "fade") g.globalAlpha *= 1 - outT * 0.6;
-    else g.globalAlpha *= 1 - outT * 0.4;
-  }
-  // shake saat transisi
-  if (fx.shake && (inT < 1 || outT > 0)) {
-    const amp = fx.shake * fxIntensity * 6 * (inT < 1 ? 1 - inT : 1 - (1 - outT));
-    g.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
-  }
-  g.scale(pulse, pulse);
-  g.translate(-w / 2, -h / 2);
-  drawContent();
-  g.restore();
-}
-
-function applyFlash(t, sc, w, h) {
-  const p = PRESETS[presetName];
-  if (!p.fx.flash) return;
-  const local = t - sc.a;
-  const dur = 0.18;
-  if (local < dur) {
-    const a = (1 - local / dur) * 0.85 * fxIntensity;
-    g.fillStyle = `rgba(255,255,255,${a})`;
-    g.fillRect(0, 0, w, h);
-  }
-}
-
-function applyRGBSplit(t, sc, w, h, content) {
-  const p = PRESETS[presetName];
-  const amt = p.fx.rgbSplit * fxIntensity * 4;
-  if (amt < 0.5) return;
-  // hanya saat transisi masuk/keluar
-  const local = t - sc.a;
-  const nearEdge = local < 0.25 || (sc.b - t) < 0.25;
-  if (!nearEdge) return;
-  const off = amt * (Math.random() - 0.5) * 2;
-  g.save();
-  g.globalCompositeOperation = "screen";
-  g.globalAlpha = 0.5;
-  g.drawImage(content, -off, 0, w, h);
-  g.drawImage(content, off, 0, w, h);
-  g.restore();
-}
-
-function applyGlitch(t, sc, w, h) {
-  const p = PRESETS[presetName];
-  if (!p.fx.glitch) return;
-  const local = t - sc.a;
-  if (local > 0.3) return;
-  // garis horizontal acak
-  const n = 6 * fxIntensity;
-  for (let i = 0; i < n; i++) {
-    if (Math.random() > 0.5) continue;
-    const y = Math.random() * h, hh = Math.random() * 8 + 2;
-    const dx = (Math.random() - 0.5) * 30 * fxIntensity;
-    g.drawImage(cv, 0, y, w, hh, dx, y, w, hh);
-  }
-}
-
-/* ============================================================
-   DRAW — render satu frame
-   ============================================================ */
-let memo = new Map();
-function analyze(t, info, n, k, count) {
-  const key = [n, k, count, Math.round(t * 12)].join();
-  let a = memo.get(key);
-  if (a) return a;
-  const cur = small(fc, k, count);
-  let m = motion(info[k].n, cur.n), mirrored = false;
-  if (!k) {
-    const flip = motion(info[0].n.map((_, i, all) => all[i - (i % 36) + 35 - (i % 36)]), cur.n);
-    if (flip.e < m.e * 0.7) { m = flip; mirrored = true; }
-  }
-  memo.set(key, (a = { cur, m, mirrored }));
-  return a;
-}
-
 function draw(t) {
-  // original preview
+  const o = $("ori");
   if (src) {
-    if (ori.height !== H) ori.height = H;
-    og.drawImage(src, 0, 0, ori.width, ori.height);
+    if (o.height !== H) o.height = H;
+    o.getContext("2d").drawImage(src, 0, 0, o.width, o.height);
     $("seek").max = END; $("seek").value = t;
   }
   const w = cv.width, h = cv.height;
-  if (!src) {
-    g.fillStyle = "#0a0a0f"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#8a8aa8"; g.font = "600 24px Inter"; g.textAlign = "center";
-    g.fillText("Pilih template dulu", w / 2, h / 2);
-    return;
-  }
-  // base frame
+  if (!src) { g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h); return; }
   ctx(fc).drawImage(src, 0, 0, W, H);
   g.filter = "none"; g.globalCompositeOperation = "source-over";
-  g.globalAlpha = 1;
   g.drawImage(fc, 0, 0, w, h);
-
-  if (!scenes.length || t < scenes[0].a - 0.2) return;
+  if (!scenes.length || t < scenes[0].a - 0.2) return; // intro asli dibiarkan
   let n = 0;
   while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
-  const sc = scenes[n];
-  const count = sc.mode === "full" ? 1 : 2;
-  const info = sc.info;
-  const ph = h / count;
-
-  // render per bagian
-  const contentCanvas = mk(w, h);
-  const cx = contentCanvas.getContext("2d");
-  // background = frame asli
-  cx.drawImage(fc, 0, 0, w, h);
-
-  let hasPhoto = false;
-  for (let k = 0; k < count; k++) {
-    const el = findLast(media.slice(0, sc.first + 1), Boolean) || media.find(Boolean);
+  const sc = scenes[n], ph = h / (sc.mode === "full" ? 1 : sc.parts);
+  for (let k = 0; k < (sc.mode === "full" ? 1 : sc.parts); k++) {
+    const at = sc.first + Math.min(k, sc.n - 1), el = media.slice(0, at + 1).findLast(Boolean) || media.find(Boolean);
     if (!el) continue;
-    hasPhoto = true;
-    const { cur, m, mirrored } = analyze(t, info, n, k, count);
-    if (!k) sc.flip = mirrored;
-    const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
-    if (!k) sc.pose = q;
-    const s = clamp(sc.pose.s, 1, 1.6), lim = (s - 1) / 2;
-    const dx = clamp(q.x, -lim, lim), dy = clamp(sc.pose.y, -lim, lim);
-    const key = [sc.first, n, count, presetName].join();
-    const elKey = el.tagName === "VIDEO" ? el.src.slice(-20) : el.src.slice(-20);
-    if (!cache.has(key) || cache.get(key).el !== el || cache.get(key).elKey !== elKey) {
-      cache.set(key, { el, elKey, c: graded(el, sc, k) });
+    const cur = small(fc, k, sc.parts);
+    let m = motion(sc.info[k].n, cur.n);
+    if (!k) { // video aslinya lagi dicerminkan?
+      const flip = motion(sc.info[0].n.map((_, i, a) => a[i - (i % 36) + 35 - (i % 36)]), cur.n);
+      sc.flip = flip.e < m.e * 0.7;
+      if (sc.flip) m = flip;
     }
+    const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
+    if (!k) sc.pose = q; // zoom dan naik-turun sama, cuma geser samping yang beda
+    m.s = sc.pose.s;
+    const lim = (m.s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
+    const dx = clamp(q.x), dy = clamp(sc.pose.y);
+
+    const key = at + "-" + scenes.indexOf(sc);
+    if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
+    g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
+    g.filter = `brightness(${Math.min(1, (cur.light + 8) / (sc.info[k].light + 8))})`;
+    const zw = w * m.s, zh = ph * m.s; // foto yang sama, utuh di tiap bagian
     let pic = cache.get(key).c;
-    // soft/blur simulation
-    const soft = Math.max(0, 1 - cur.sharp / (info[k].sharp || 1));
-    if (soft > 0.3) {
-      const tiny = mk(Math.round(pic.width / (1 + 18 * soft)), Math.round(pic.height / (1 + 18 * soft)));
+    const soft = Math.max(0, 1 - cur.sharp / (sc.info[k].sharp || 1));
+    if (soft > 0.25) {
+      const tiny = mk(Math.round(pic.width / (1 + 20 * soft)), Math.round(pic.height / (1 + 20 * soft)));
       ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
       pic = tiny;
     }
-    cx.save();
-    cx.beginPath(); cx.rect(0, k * ph, w, ph); cx.clip();
-    // brightness & saturation match
-    const terang = cur.light < 30
-      ? Math.max(0, cur.light - 3) / (info[k].light + 1)
-      : (cur.light + 8) / (info[k].light + 8);
-    const satMul = Math.min(1.3, (cur.sat + 4) / (info[k].sat + 4));
-    cx.filter = `brightness(${Math.min(1, terang)}) saturate(${satMul})`;
-    const zw = w * s, zh = ph * s;
-    cx.save();
-    if (sc.flip) { cx.translate(w, 0); cx.scale(-1, 1); }
-    cx.drawImage(pic,
-      (w - zw) / 2 + (sc.flip ? -dx : dx) * w,
-      k * ph + (ph - zh) / 2 + dy * ph,
-      zw, zh);
-    cx.restore();
-    cx.filter = "none";
-    // tint dari warna kilau template
-    const tint = cur.rgb.map((v, j) => ((v + 4) / (cur.light + 4)) / ((info[k].rgb[j] + 4) / (info[k].light + 4)));
-    const mx = Math.max(...tint);
-    if (mx - Math.min(...tint) > 0.12) {
-      cx.globalCompositeOperation = "multiply";
-      cx.fillStyle = `rgb(${tint.map((v) => Math.round((255 * v) / mx))})`;
-      cx.fillRect(0, k * ph, w, ph);
-      cx.globalCompositeOperation = "source-over";
-    }
-    // border putih
-    const e = cur.edge.map((v, i) => (v - info[k].edge[i] > 0.05 ? v : 0));
-    const [l, r] = e[0] && e[1] ? [e[0], e[1]] : [0, 0];
-    const [top, bot] = e[2] && e[3] ? [e[2], e[3]] : [0, 0];
-    cx.fillStyle = "#fff";
-    cx.fillRect(0, k * ph, l * w, ph); cx.fillRect(w - r * w, k * ph, r * w, ph);
-    cx.fillRect(0, k * ph, w, top * ph); cx.fillRect(0, (k + 1) * ph - bot * ph, w, bot * ph);
-    // flash
-    const flash = Math.min(0.9, Math.max(0, (cur.light - info[k].light - 20) / 120));
-    if (flash) {
-      cx.globalAlpha = flash; cx.fillStyle = "#fff";
-      cx.fillRect(0, k * ph, w, ph); cx.globalAlpha = 1;
-    }
-    cx.restore();
-  }
-
-  // terapkan transisi + fx ke contentCanvas → cv
-  g.save();
-  g.clearRect(0, 0, w, h);
-  if (hasPhoto) {
-    applyTransition(t, sc, w, h, () => {
-      g.drawImage(contentCanvas, 0, 0, w, h);
-      applyFlash(t, sc, w, h);
-    });
-    applyRGBSplit(t, sc, w, h, contentCanvas);
-    applyGlitch(t, sc, w, h);
-  } else {
-    g.drawImage(fc, 0, 0, w, h);
-  }
-  g.restore();
-
-  // vignette + grain preset overlay
-  if (canvasPreset) {
-    g.globalAlpha = 0.85;
-    g.drawImage(canvasPreset, 0, 0, w, h);
-    g.globalAlpha = 1;
-    // grain
-    const p = PRESETS[presetName].grade;
-    if (p.grain * fxIntensity > 0.01) {
-      const grain = mk(120, 200), gx = grain.getContext("2d");
-      const gd = gx.createImageData(120, 200);
-      for (let i = 0; i < gd.data.length; i += 4) {
-        const v = Math.random() * 255;
-        gd.data[i] = gd.data[i + 1] = gd.data[i + 2] = v;
-        gd.data[i + 3] = Math.random() * 255 * p.grain * fxIntensity;
-      }
-      gx.putImageData(gd, 0, 0);
-      g.globalAlpha = 0.5;
-      g.drawImage(grain, 0, 0, w, h);
-      g.globalAlpha = 1;
-    }
+    if (sc.flip) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(pic, (w - zw) / 2 + (sc.flip ? -dx : dx) * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    if (sc.flip) { g.scale(-1, 1); g.translate(-w, 0); }
+    g.filter = "none";
+    g.fillStyle = "#fff";
+    // bingkai cuma dipasang kalau dua sisi berhadapan sama-sama putih dan cukup tebal
+    const e = cur.edge.map((v, i) => (v - sc.info[k].edge[i] > 0.05 ? v : 0));
+    const [l, rt] = e[0] && e[1] ? [e[0], e[1]] : [0, 0], [top, bot] = e[2] && e[3] ? [e[2], e[3]] : [0, 0];
+    g.fillRect(0, k * ph, l * w, ph); g.fillRect(w - rt * w, k * ph, rt * w, ph);
+    g.fillRect(0, k * ph, w, top * ph); g.fillRect(0, (k + 1) * ph - bot * ph, w, bot * ph);
+    // kilat ditiru pakai putih polos, piksel video asli tidak pernah ditumpuk
+    const flash = Math.min(0.9, Math.max(0, (cur.light - sc.info[k].light - 20) / 120));
+    if (flash) { g.globalAlpha = flash; g.fillStyle = "#fff"; g.fillRect(0, k * ph, w, ph); g.globalAlpha = 1; }
+    g.restore();
   }
 }
 
-/* ============================================================
-   RENDER / EXPORT
-   ============================================================ */
 async function run(record) {
   if (busy) return;
   if (!media.some(Boolean)) return ($("st").textContent = "Deteksi dulu, lalu isi minimal satu bulatan.");
   busy = true; $("play").disabled = $("make").disabled = true;
   const q = record ? Number($("q").value) : 720;
   cv.width = q; cv.height = Math.round((q * H) / W / 2) * 2;
-  buildCanvasPreset();
   const ac = new AudioContext();
   try {
     $("st").textContent = "Menyiapkan…";
@@ -878,10 +419,7 @@ async function run(record) {
       const stream = cv.captureStream(Number($("fps").value));
       if (buf) stream.addTrack(dest.stream.getAudioTracks()[0]);
       type = ["video/mp4", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m));
-      rec = new MediaRecorder(stream, {
-        mimeType: type,
-        videoBitsPerSecond: q > 720 ? 12e6 : 5e6,
-      });
+      rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: q > 720 ? 10e6 : 5e6 });
       rec.ondataavailable = (e) => chunks.push(e.data);
     }
     media.forEach((m) => { if (m?.play) { m.currentTime = 0; m.play(); } });
@@ -891,21 +429,16 @@ async function run(record) {
     rec?.start();
     const mulai = ac.currentTime;
     if (buf) {
-      const sumber = ac.createBufferSource();
-      sumber.buffer = buf;
-      sumber.connect(dest); sumber.connect(ac.destination);
-      sumber.start();
+      const src = ac.createBufferSource(); src.buffer = buf;
+      src.connect(dest); src.connect(ac.destination); src.start();
     }
     $("st").textContent = record ? "Merekam, jangan pindah aplikasi…" : "Preview…";
-    await new Promise((done) => {
+        await new Promise((done) => {
       const step = () => {
         const t = src.currentTime;
         draw(t);
-        if (record) {
-          const pct = Math.min(100, Math.round(((ac.currentTime - mulai) / END) * 100));
-          $("st").textContent = `Mengekspor ${pct}% — jangan pindah aplikasi.`;
-        }
-        t < END ? requestAnimationFrame(step) : done();
+        if (record) $("st").textContent = `Mengekspor ${Math.min(100, Math.round(((ac.currentTime - mulai) / END) * 100))}%, jangan pindah aplikasi.`;
+        ac.currentTime - mulai < END ? requestAnimationFrame(step) : done();
       };
       step();
     });
@@ -913,13 +446,12 @@ async function run(record) {
       await new Promise((done) => { rec.onstop = done; rec.stop(); });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(chunks, { type }));
-      a.download = "editkilat-pro." + (type.includes("mp4") ? "mp4" : "webm");
-      a.className = "btn main"; a.textContent = "⬇ Unduh video";
+      a.download = "editkilat." + (type.includes("mp4") ? "mp4" : "webm");
+      a.className = "btn"; a.textContent = "Unduh video";
       $("out").replaceChildren(a);
     }
-    $("st").textContent = record ? "✅ Selesai." : "Preview selesai.";
+    $("st").textContent = record ? "Selesai." : "Preview selesai.";
   } catch (e) {
-    console.error(e);
     $("st").textContent = e.message || "Gagal. Coba lagi.";
   }
   ac.close();
@@ -928,63 +460,25 @@ async function run(record) {
   busy = false; $("play").disabled = $("make").disabled = false;
 }
 async function jump(t) { if (busy || !src) return; await seek(src, t); draw(t); }
+let geser = 0;
+$("seek").oninput = () => { const n = ++geser; setTimeout(() => n === geser && jump(Number($("seek").value)), 60); };
+$("play").onclick = () => run(false);
+$("make").onclick = () => run(true);
+draw(0);
+</script>
+<script>
+// EditKilat: perbaikan. Menimpa sebagian fungsi di script utama.
+const memo = new Map();
+const smallAsli = small, prepareAsli = prepare, bubblesAsli = bubbles;
 
-/* ============================================================
-   DETEKSI — orchestrate
-   ============================================================ */
-async function detect(getBlob) {
-  if (busy) return;
-  busy = true; $("scan").disabled = true;
-  $("st").textContent = "Mendeteksi, tunggu sebentar…";
-  try {
-    const blob = await getBlob();
-    const r = await scan(blob);
-    const v = document.createElement("video");
-    v.muted = v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(blob);
-    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
-    song = blob; scenes = r.out; END = r.end; src = v;
-    cache.clear(); calm.clear(); memo.clear();
-    const slot = await prepare(v);
-    // override parts/mode via twin check (dari script lama)
-    for (const sc of scenes) {
-      const nilai = [];
-      for (const p of [0.3, 0.5, 0.7]) {
-        await seek(v, sc.a + (sc.b - sc.a) * p);
-        const x = ctx(sm); x.drawImage(v, 0, 0, 36, 64);
-        const d = x.getImageData(0, 0, 36, 64).data;
-        nilai.push(twin(Array.from({ length: 2304 }, (_, i) =>
-          0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2])));
-      }
-      sc.mode = nilai.sort((a, b) => a - b)[1] > 0.45 ? "split" : "full";
-      sc.full = [small(sc.ref, 0, 1)];
-      sc.info = [0, 1].map((k) => small(sc.ref, k, 2));
-      sc.parts = 2;
-    }
-    media = []; relayout();
-    $("bar").replaceChildren(...scenes.map((c, i) => {
-      const seg = Object.assign(document.createElement("i"), {
-        textContent: `${i + 1} · ${(c.b - c.a).toFixed(1)}s`,
-      });
-      seg.style.flex = c.b - c.a;
-      seg.onclick = () => jump((c.a + c.b) / 2);
-      return seg;
-    }));
-    const link = Object.assign(document.createElement("a"), {
-      href: URL.createObjectURL(blob), download: "video-asli.mp4",
-      className: "btn ghost", textContent: "⬇ Unduh video asli (tanpa watermark)",
-    });
-    $("raw").replaceChildren(link);
-    cv.width = 720; cv.height = Math.round((720 * H) / W / 2) * 2;
-    buildCanvasPreset();
-    draw(0);
-    $("st").textContent = `✅ Ketemu ${scenes.length} adegan. Isi ${media.length} foto, atau cukup satu. Yang kosong ikut foto sebelumnya.`;
-  } catch (e) {
-    console.error(e);
-    $("st").textContent = e.message;
-  }
-  busy = false; $("scan").disabled = false;
-}
+small = (c, k, n) => {
+  const r = smallAsli(c, k, n), d = ctx(sm).getImageData(0, 0, 36, 64).data;
+  r.sat = 0;
+  for (let i = 0; i < d.length; i += 4) r.sat += (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 2304;
+  return r;
+};
 
+// seberapa mirip paruh atas dan bawah (boleh bergeser atau dicerminkan)
 function twin(f) {
   let best = 0;
   for (const flip of [0, 1]) for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) {
@@ -999,35 +493,313 @@ function twin(f) {
   return best;
 }
 
-function relayout() {
-  const slot = scenes.length ? Math.max(...scenes.map((sc) => sc.first)) + 1 : 0;
-  bubbles(slot);
-  $("mode").replaceChildren(...scenes.map((sc, i) => {
-    const card = Object.assign(document.createElement("div"), { className: "adg" });
-    const pic = mk(72, 128); ctx(pic).drawImage(sc.ref, 0, 0, 72, 128);
-    const box = document.createElement("div");
-    box.append(Object.assign(document.createElement("strong"), {
-      textContent: `Adegan ${i + 1} · foto ${sc.first + 1}`,
-    }));
-    const chip = (text, on, act) => {
-      const b = Object.assign(document.createElement("button"), {
-        type: "button", textContent: text,
-      });
-      b.setAttribute("aria-pressed", on);
-      b.onclick = () => { if (busy) return; act(); relayout(); jump((sc.a + sc.b) / 2); };
-      box.append(b);
-    };
-    if (sc.parts > 1) for (const [m, text] of [["full", "Full"], ["split", "Dobel atas-bawah"]])
-      chip(text, sc.mode === m, () => (sc.mode = m));
-    pic.onclick = () => jump((sc.a + sc.b) / 2);
-    card.append(pic, box);
-    return card;
-  }));
+prepare = async (v) => {
+  memo.clear();
+  const slot = await prepareAsli(v);
+  for (const sc of scenes) {
+    const nilai = [];
+    for (const p of [0.3, 0.5, 0.7]) {
+      await seek(v, sc.a + (sc.b - sc.a) * p);
+      const x = ctx(sm); x.drawImage(v, 0, 0, 36, 64);
+      const d = x.getImageData(0, 0, 36, 64).data;
+      nilai.push(twin(Array.from({ length: 2304 }, (_, i) => 0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2])));
+    }
+    sc.mode = nilai.sort((a, b) => a - b)[1] > 0.45 ? "split" : "full";
+    sc.full = [small(sc.ref, 0, 1)];
+    sc.info = [0, 1].map((k) => small(sc.ref, k, 2));
+    sc.parts = 2; // tombol Full/Dobel muncul di semua adegan
+  }
+  return slot;
+};
+
+bubbles = (count) => {
+  bubblesAsli(count);
+  $("slots").querySelectorAll("input").forEach((i) => (i.accept = "image/*,video/*"));
+};
+
+// hasil hitung gerakan disimpan supaya tidak diulang saat merekam
+function analyze(t, info, n, k, count) {
+  const key = [n, k, count, Math.round(t * 10)].join();
+  let a = memo.get(key);
+  if (a) return a;
+  const cur = smallAsli(fc, k, count);
+  cur.sat = small(fc, k, count).sat;
+  let m = motion(info[k].n, cur.n), mirrored = false;
+  if (!k) {
+    const f = motion(info[0].n.map((_, i, all) => all[i - (i % 36) + 35 - (i % 36)]), cur.n);
+    if (f.e < m.e * 0.7) { m = f; mirrored = true; }
+  }
+  memo.set(key, (a = { cur, m, mirrored }));
+  return a;
 }
 
-/* ============================================================
-   CROP PER FOTO
-   ============================================================ */
+draw = (t) => {
+  const o = $("ori");
+  if (src) {
+    if (o.height !== H) o.height = H;
+    o.getContext("2d").drawImage(src, 0, 0, o.width, o.height);
+    $("seek").max = END; $("seek").value = t;
+  }
+  const w = cv.width, h = cv.height;
+  if (!src) { g.fillStyle = "#08041c"; g.fillRect(0, 0, w, h); return; }
+  ctx(fc).drawImage(src, 0, 0, W, H);
+  g.filter = "none"; g.globalCompositeOperation = "source-over";
+  g.drawImage(fc, 0, 0, w, h);
+  if (!scenes.length || t < scenes[0].a - 0.2) return;
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], count = sc.mode === "full" ? 1 : 2, info = count === 1 ? sc.full : sc.info, ph = h / count;
+  for (let k = 0; k < count; k++) {
+    const el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+    if (!el) continue;
+    const { cur, m, mirrored } = analyze(t, info, n, k, count);
+    if (!k) sc.flip = mirrored;
+    const q = k ? calm.get(n + "-0") || steady(n + "-" + k, t, m) : steady(n + "-" + k, t, m);
+    if (!k) sc.pose = q;
+    const s = sc.pose.s, lim = (s - 1) / 2, clamp = (v) => Math.max(-lim, Math.min(lim, v));
+    const dx = clamp(q.x), dy = clamp(sc.pose.y);
+    const key = [sc.first, n, count].join();
+    if (el.tagName === "VIDEO" || !cache.has(key) || cache.get(key).el !== el) cache.set(key, { el, c: graded(el, sc, k) });
+    let pic = cache.get(key).c;
+    const soft = Math.max(0, 1 - cur.sharp / (info[k].sharp || 1));
+    if (soft > 0.25) {
+      const tiny = mk(Math.round(pic.width / (1 + 20 * soft)), Math.round(pic.height / (1 + 20 * soft)));
+      ctx(tiny).drawImage(pic, 0, 0, tiny.width, tiny.height);
+      pic = tiny;
+    }
+    g.save(); g.beginPath(); g.rect(0, k * ph, w, ph); g.clip();
+    // gelap total ikut hitam
+    const terang = cur.light < 30 ? Math.max(0, cur.light - 3) / (info[k].light + 1) : (cur.light + 8) / (info[k].light + 8);
+    g.filter = `brightness(${Math.min(1, terang)}) saturate(${Math.min(1.3, (cur.sat + 4) / (info[k].sat + 4))})`;
+    const zw = w * s, zh = ph * s;
+    g.save();
+    if (sc.flip) { g.translate(w, 0); g.scale(-1, 1); }
+    g.drawImage(pic, (w - zw) / 2 + (sc.flip ? -dx : dx) * w, k * ph + (ph - zh) / 2 + dy * ph, zw, zh);
+    g.restore();
+    g.filter = "none";
+    // warna kilau template (hijau, ungu, dll.)
+    const tint = cur.rgb.map((v, j) => ((v + 4) / (cur.light + 4)) / ((info[k].rgb[j] + 4) / (info[k].light + 4)));
+    const max = Math.max(...tint);
+    if (max - Math.min(...tint) > 0.12) {
+      g.globalCompositeOperation = "multiply";
+      g.fillStyle = `rgb(${tint.map((v) => Math.round((255 * v) / max))})`;
+      g.fillRect(0, k * ph, w, ph);
+      g.globalCompositeOperation = "source-over";
+    }
+    g.fillStyle = "#fff";
+    const e = cur.edge.map((v, i) => (v - info[k].edge[i] > 0.05 ? v : 0));
+    const [l, r] = e[0] && e[1] ? [e[0], e[1]] : [0, 0], [top, bot] = e[2] && e[3] ? [e[2], e[3]] : [0, 0];
+    g.fillRect(0, k * ph, l * w, ph); g.fillRect(w - r * w, k * ph, r * w, ph);
+    g.fillRect(0, k * ph, w, top * ph); g.fillRect(0, (k + 1) * ph - bot * ph, w, bot * ph);
+    const flash = Math.min(0.9, Math.max(0, (cur.light - info[k].light - 20) / 120));
+    if (flash) { g.globalAlpha = flash; g.fillRect(0, k * ph, w, ph); g.globalAlpha = 1; }
+    g.restore();
+  }
+};
+
+// ambil template HD dulu, SD sebagai cadangan
+$("scan").onclick = () => detect(async () => {
+  const url = $("link").value.match(/https:\/\/\S+/)?.[0];
+  if (!url) throw new Error("Isi link TikTok dulu.");
+  const get = (type) => fetch(`/api/tiktok?type=${type}&url=` + encodeURIComponent(url));
+  let res = await get("hd");
+  if (!res.ok) res = await get("sd");
+  if (!res.ok) throw new Error("Video dari link gagal diambil.");
+  return res.blob();
+});
+
+// analisis dulu, baru rekam
+$("make").onclick = async () => {
+  if (busy) return;
+  if (!["video/mp4", "video/webm"].some((m) => window.MediaRecorder?.isTypeSupported(m)))
+    return ($("st").textContent = "Browser ini tidak bisa merekam video. Coba Chrome.");
+  if (src && media.some(Boolean)) {
+    busy = true; $("play").disabled = $("make").disabled = true;
+    for (let t = 0; t < END; t += 0.1) {
+      $("st").textContent = `Menganalisis gerakan ${Math.round((t / END) * 100)}%…`;
+      await seek(src, t); draw(t);
+    }
+    busy = false; $("play").disabled = $("make").disabled = false;
+  }
+  run(true);
+};
+</script>
+<script>
+// foto mengecil di latar putih: tiru ukuran dan posisinya
+const drawBiasa = draw;
+const kecil = mk(180, 320);
+function kotakPutih() {
+  const x = ctx(kecil); x.drawImage(fc, 0, 0, 180, 320);
+  const d = x.getImageData(0, 0, 180, 320).data;
+  const isi = (c, r) => { const i = (r * 180 + c) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const cari = (jumlah, panjang, cek) => {
+    const ada = [];
+    for (let a = 0; a < jumlah; a++) {
+      let n = 0;
+      for (let b = 0; b < panjang; b++) if (cek(a, b)) n++;
+      if (n > panjang * 0.15) ada.push(a);
+    }
+    return ada.length ? [ada[0], ada[ada.length - 1] + 1] : null;
+  };
+  const lebar = cari(180, 320, isi), tinggi = cari(320, 180, (r, c) => isi(c, r));
+  if (!lebar || !tinggi) return null;
+  const [l, r] = lebar, [t, b] = tinggi;
+  if (!((l > 12 && r < 168) || (t > 16 && b < 304))) return null;
+  // kemiringan dibaca dari tepi atas: median kemiringan antar titik
+  const titik = [];
+  for (let c = Math.round(l + (r - l) * 0.3); c < l + (r - l) * 0.7; c++) {
+    let y = t;
+    while (y < b && !isi(c, y)) y++;
+    if (y < b) titik.push([c, y]);
+  }
+  const miring = [], jauh = titik.length >> 1;
+  for (let i = 0; i + jauh < titik.length; i++) miring.push((titik[i + jauh][1] - titik[i][1]) / (titik[i + jauh][0] - titik[i][0]));
+  miring.sort((p, q) => p - q);
+  const tengah = miring.slice(miring.length >> 2, Math.ceil(miring.length * 0.75)); // buang nilai ekstrem
+  let a = tengah.length ? Math.atan(tengah.reduce((n, v) => n + v, 0) / tengah.length) : 0;
+  if (Math.abs(a) < 0.025 || Math.abs(a) > 0.5) a = 0;
+  // ukuran asli persegi sebelum diputar
+  const C = Math.cos(a), S = Math.abs(Math.sin(a)), bw = r - l, bh = b - t, bagi = C * C - S * S;
+  return { x: (l + r) / 360, y: (t + b) / 640, w: (bw * C - bh * S) / bagi / 180, h: (bh * C - bw * S) / bagi / 320, a };
+}
+draw = (waktu) => {
+  drawBiasa(waktu);
+  if (!src || !scenes.length || waktu < scenes[0].a - 0.2) return;
+  const k = kotakPutih();
+  if (!k) return;
+  let n = 0;
+  while (n < scenes.length - 1 && waktu >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+  if (!el) return;
+  const jumlah = sc.mode === "full" ? 1 : 2, lebar = k.w * cv.width, penuh = k.h * cv.height, tinggi = penuh / jumlah;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+  g.save(); g.translate(k.x * cv.width, k.y * cv.height); g.rotate(k.a);
+  for (let i = 0; i < jumlah; i++) cover(g, el, -lebar / 2, -penuh / 2 + i * tinggi, lebar, tinggi, 1);
+  g.restore();
+};
+</script>
+<script>
+// video di slot: tanpa olah piksel per frame, supaya rekaman lebih lancar
+const gradedFoto = graded;
+graded = (el, sc, k) => {
+  if (el.tagName !== "VIDEO") return gradedFoto(el, sc, k);
+  const w = cv.width, h = Math.round(cv.height / (sc.mode === "full" ? 1 : 2));
+  const c = el.kanvas || (el.kanvas = mk(w, h));
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  cover(c.getContext("2d"), el, 0, 0, w, h, 1);
+  return c;
+};
+
+// transisi kotak polos (putih, abu, hitam) dan cermin tiga bagian
+const petak = mk(36, 64), acuan = mk(36, 64), salin = mk(2, 2);
+const abu = (kanvas, gambar) => {
+  const x = ctx(kanvas); x.drawImage(gambar, 0, 0, 36, 64);
+  return x.getImageData(0, 0, 36, 64).data;
+};
+function sel(d, cx, cy) {
+  let n = 0, q = 0, warna = 0;
+  for (let y = cy * 8; y < cy * 8 + 8; y++) for (let x = cx * 9; x < cx * 9 + 9; x++) {
+    const i = (y * 36 + x) * 4, v = (d[i] + d[i + 1] + d[i + 2]) / 3;
+    n += v; q += v * v; warna += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+  }
+  const rata = n / 72;
+  return { rata, sebar: Math.sqrt(Math.max(0, q / 72 - rata * rata)), warna: warna / 72 };
+}
+function cerminTiga(d) {
+  const v = (x, y) => d[(y * 36 + x) * 4 + 1];
+  let a = 0, b = 0, tekstur = 0, n = 0;
+  for (let y = 2; y < 64; y += 2) for (let i = 1; i < 9; i++) for (const s of [12, 24]) {
+    a += Math.abs(v(s - i, y) - v(s + i - 1, y));
+    b += Math.abs(v(s - i, y) - v(s + i + 2, y));
+    tekstur += Math.abs(v(s - i, y) - v(s - i - 1, y)); n++;
+  }
+  return tekstur / n > 6 && a < tekstur * 0.7 && a < b * 0.35;
+}
+const drawMiring = draw, kotakAsli = kotakPutih;
+let simpan = { t: -1, k: null };
+kotakPutih = () => {
+  if (!src) return null;
+  const t = src.currentTime;
+  if (simpan.t !== t || simpan.v !== src) simpan = { t, v: src, k: kotakAsli() };
+  return simpan.k;
+};
+draw = (t) => {
+  drawMiring(t);
+  if (!src || !scenes.length || t < scenes[0].a - 0.2 || kotakPutih()) return;
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const kini = abu(petak, fc), dulu = abu(acuan, scenes[n].ref), w = cv.width, h = cv.height;
+  const kotak = [];
+  for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 4; cx++) {
+    const a = sel(kini, cx, cy);
+    if (a.sebar < 3 && a.warna < 12 && Math.abs(a.rata - sel(dulu, cx, cy).rata) > 60) kotak.push([cx, cy, a.rata]);
+  }
+  if (cerminTiga(kini)) {
+    salin.width = w; salin.height = h; salin.getContext("2d").drawImage(cv, 0, 0);
+    const p = w / 3;
+    for (const x of [p, 3 * p]) {
+      g.save(); g.translate(x, 0); g.scale(-1, 1);
+      g.drawImage(salin, p, 0, p, h, 0, 0, p, h);
+      g.restore();
+    }
+  }
+  if (kotak.length < 24) for (const [cx, cy, v] of kotak) { // hampir semua polos = kilat, sudah ditangani
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.fillRect((cx * w) / 4, (cy * h) / 8, w / 4 + 1, h / 8 + 1);
+  }
+};
+</script>
+<style>
+:root{--bg:#eceefa;--paper:#fff;--ink:#141b52;--mute:#555c8a;--ac:#2b3cf0;--kilat:#ffd81f}
+@media(prefers-color-scheme:dark){:root{--bg:#10153d;--paper:#1a2157;--ink:#f3f4ff;--mute:#adb3e0;--ac:#8d9aff}}
+body{padding-bottom:110px}
+header{display:inline-block;border:0;background:var(--kilat);color:#141b52;padding:6px 14px;transform:rotate(-2deg)}
+header b,.cmp figure:last-child figcaption{color:inherit}
+h1{font-stretch:80%;text-transform:none;letter-spacing:-.02em;font-size:clamp(2.6rem,12vw,3.8rem)}
+h2{border-top:2px dashed var(--mute);padding-top:16px}
+h2 span{background:var(--kilat);color:#141b52;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center}
+input[type=url],select,button,.btn{border-width:1.5px;border-radius:14px}
+button.main,a.btn{background:var(--kilat);border-color:var(--kilat);color:#141b52}
+#slots label{border:3px solid var(--ac)}
+.cmp canvas{border:6px solid #fff;border-radius:6px;box-shadow:0 10px 24px #0003}
+.cmp figure:first-child{transform:rotate(-1.5deg)}
+.cmp figure:last-child{transform:rotate(1.5deg)}
+#make{position:fixed;left:18px;right:18px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;max-width:484px;margin:auto;padding:18px;box-shadow:0 8px 24px #0005;z-index:2}
+#mode .adg button[aria-pressed=true]{color:#fff}
+@media(prefers-color-scheme:dark){#mode .adg button[aria-pressed=true]{color:#10153d}}
+#versi{font-size:.8rem;color:var(--mute);margin-top:8px}
+.atur{display:block;margin-top:10px;font-size:.9rem}
+.atur input{width:100%;accent-color:var(--ac)}
+</style>
+<div id="crop" hidden><div>
+<canvas id="cropCv"></canvas>
+<label>Perbesar<input type="range" id="cz" min="1" max="3" step="0.02"></label>
+<label>Geser samping<input type="range" id="cx" min="0" max="1" step="0.01"></label>
+<label>Geser atas-bawah<input type="range" id="cy" min="0" max="1" step="0.01"></label>
+<button id="cropOk" class="main">Pakai potongan ini</button><button id="cropBatal">Batal</button>
+</div></div>
+<style>
+#alat,.baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#alat button,.baris button{width:auto;padding:8px 14px;font-size:.85rem}
+.baris span{flex:1;min-width:8rem;font-weight:600;overflow:hidden}
+#crop{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:18px}
+#crop>div{max-width:420px;margin:auto}
+#crop canvas{width:auto;max-width:100%;max-height:48vh}
+#crop label{display:block;margin-top:8px}
+#crop input{width:100%;accent-color:var(--ac)}
+</style>
+<script>
+// Ganti / Crop per foto
+const alat = Object.assign(document.createElement("div"), { id: "alat" });
+$("slots").after(alat);
+const tombol = (teks, aksi) => Object.assign(document.createElement("button"), { type: "button", textContent: teks, onclick: () => busy || aksi() });
+function isiAlat() {
+  alat.replaceChildren(...media.flatMap((el, i) => !el ? [] : [
+    tombol(`Ganti ${i + 1}`, () => $("slots").querySelectorAll("input")[i].click()),
+    ...(el.tagName === "VIDEO" ? [] : [tombol(`Crop ${i + 1}`, () => bukaCrop(i))]),
+  ]));
+}
+new MutationObserver(isiAlat).observe($("slots"), { subtree: true, attributes: true, childList: true });
 let potong = null;
 function gambarCrop() {
   const c = $("cropCv"), a = potong.asal, x = c.getContext("2d");
@@ -1039,8 +811,7 @@ function gambarCrop() {
 function bukaCrop(i) {
   const el = media[i], sc = scenes.find((s) => s.first === i), c = $("cropCv");
   potong = { i, asal: el.asal || el };
-  c.width = 720;
-  c.height = Math.round((720 * H) / W / (sc && sc.mode !== "full" ? 2 : 1));
+  c.width = 720; c.height = Math.round((720 * H) / W / (sc && sc.mode !== "full" ? 2 : 1));
   const v = el.atur || [1, 0.5, 0.35];
   ["cz", "cx", "cy"].forEach((id, n) => ($(id).value = v[n]));
   $("crop").hidden = false;
@@ -1051,24 +822,18 @@ $("cropBatal").onclick = () => ($("crop").hidden = true);
 $("cropOk").onclick = () => {
   const c = mk($("cropCv").width, $("cropCv").height);
   c.getContext("2d").drawImage($("cropCv"), 0, 0);
-  Object.assign(c, {
-    naturalWidth: c.width, naturalHeight: c.height,
-    asal: potong.asal,
-    atur: ["cz", "cx", "cy"].map((id) => $(id).value),
-  });
+  Object.assign(c, { naturalWidth: c.width, naturalHeight: c.height, asal: potong.asal, atur: ["cz", "cx", "cy"].map((id) => $(id).value) });
   media[potong.i] = c; cache.clear();
   thumb($("slots").children[potong.i], c);
   $("crop").hidden = true;
   draw(src.currentTime);
 };
 
-/* ============================================================
-   TEMPLATE TERSIMPAN (IndexedDB)
-   ============================================================ */
+// Template saya: disimpan di HP ini saja
 const bagian = document.createElement("div");
 $("raw").after(bagian);
 const db = new Promise((ok, no) => {
-  const q = indexedDB.open("editkilat-pro", 1);
+  const q = indexedDB.open("editkilat", 1);
   q.onupgradeneeded = () => q.result.createObjectStore("t", { autoIncrement: true });
   q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
 });
@@ -1078,24 +843,18 @@ const minta = async (mode, aksi) => {
 };
 async function daftar() {
   try {
-    const kunci = await minta("readonly", (s) => s.getAllKeys());
-    const isi = await minta("readonly", (s) => s.getAll());
+    const kunci = await minta("readonly", (s) => s.getAllKeys()), isi = await minta("readonly", (s) => s.getAll());
     const baris = isi.map((t, i) => {
       const d = Object.assign(document.createElement("div"), { className: "baris" });
-      d.append(
-        Object.assign(document.createElement("span"), { textContent: t.nama }),
+      d.append(Object.assign(document.createElement("span"), { textContent: t.nama }),
         tombol("Pakai", () => detect(async () => t.video)),
-        tombol("Hapus", async () => { await minta("readwrite", (s) => s.delete(kunci[i])); daftar(); }),
-      );
+        tombol("Hapus", async () => { await minta("readwrite", (s) => s.delete(kunci[i])); daftar(); }));
       return d;
     });
-    const simpanBaru = tombol("💾 Simpan template ini", async () => {
+    const simpanBaru = tombol("Simpan template ini", async () => {
       if (!song) return ($("st").textContent = "Deteksi template dulu.");
       try {
-        await minta("readwrite", (s) => s.add({
-          nama: `Template ${new Date().toLocaleString("id-ID")}`,
-          video: song,
-        }));
+        await minta("readwrite", (s) => s.add({ nama: `Template ${new Date().toLocaleString("id-ID")}`, video: song }));
         daftar();
       } catch { $("st").textContent = "Gagal menyimpan. Penyimpanan HP mungkin penuh."; }
     });
@@ -1103,10 +862,18 @@ async function daftar() {
   } catch { bagian.replaceChildren(); }
 }
 daftar();
-
-/* ============================================================
-   JELAJAH TEMPLATE
-   ============================================================ */
+</script>
+<div id="feed" hidden></div>
+<style>
+#feed{position:fixed;inset:0;z-index:6;background:#000;color:#fff;overflow-y:auto;scroll-snap-type:y mandatory}
+#feed section{height:100%;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+#feed video{flex:1;min-height:0;width:100%;object-fit:contain}
+#feed strong{margin:8px 0}
+#feed button{margin-top:6px}
+#feed .tutup{position:absolute;top:12px;left:12px;width:auto;padding:8px 14px;z-index:1}
+</style>
+<script>
+// Jelajah: geser template seperti linimasa video
 const feed = $("feed");
 let lihat, alamat = [];
 function tutupFeed() {
@@ -1126,90 +893,211 @@ async function bukaFeed() {
     v.loop = v.muted = v.playsInline = true; v.preload = "metadata";
     v.onclick = () => (v.muted = !v.muted);
     const tutup = Object.assign(tombol("Tutup", tutupFeed), { className: "tutup" });
-    const pakai = Object.assign(tombol("Pakai fotomu", () => {
-      tutupFeed(); detect(async () => t.video);
-    }), { className: "main" });
-    s.append(tutup, v,
-      Object.assign(document.createElement("strong"), {
-        textContent: t.nama + " (ketuk video untuk suara)",
-      }), pakai);
+    const pakai = Object.assign(tombol("Pakai fotomu", () => { tutupFeed(); detect(async () => t.video); }), { className: "main" });
+    s.append(tutup, v, Object.assign(document.createElement("strong"), { textContent: t.nama + " (ketuk video untuk suara)" }), pakai);
     lihat.observe(v);
     return s;
   }));
 }
-$("versi").after(Object.assign(tombol("🎞 Jelajah template", bukaFeed), { className: "main" }));
-
-/* ============================================================
-   UI EVENT
-   ============================================================ */
-// source tabs
-$("srcTab").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  $("srcTab").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  const isLink = b.dataset.src === "link";
-  $("scan").hidden = !isLink;
-  $("pilihFile").hidden = isLink;
-  $("link").hidden = !isLink;
-};
-$("scan").onclick = () => detect(async () => {
-  const url = $("link").value.match(/https:\/\/\S+/)?.[0];
-  if (!url) throw new Error("Isi link TikTok dulu.");
-  const get = (type) => fetch(`/api/tiktok?type=${type}&url=` + encodeURIComponent(url));
-  let res = await get("hd");
-  if (!res.ok) res = await get("sd");
-  if (!res.ok) throw new Error("Video dari link gagal diambil.");
-  return res.blob();
-});
-$("file").onchange = () => { const f = $("file").files[0]; if (f) detect(async () => f); };
-
-// preset
-$("preset").onclick = (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  $("preset").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  presetName = b.dataset.p;
-  buildCanvasPreset();
-  if (src) draw(src.currentTime);
-};
-$("fx").oninput = () => {
-  fxIntensity = Number($("fx").value);
-  $("fxTeks").textContent = Math.round(fxIntensity * 100) + "%";
-  buildCanvasPreset();
-  if (src) draw(src.currentTime);
-};
-$("spd").oninput = () => {
-  speedMul = Number($("spd").value);
-  $("spdTeks").textContent = speedMul.toFixed(2) + "×";
-  if (src) src.playbackRate = speedMul;
-};
-$("maju").oninput = () => {
-  $("majuTeks").textContent = $("maju").value + " detik";
-};
-
-// seek
-let geser = 0;
-$("seek").oninput = () => {
-  const n = ++geser;
-  setTimeout(() => n === geser && jump(Number($("seek").value)), 60);
-};
-$("play").onclick = () => run(false);
-$("make").onclick = async () => {
-  if (busy) return;
-  if (!["video/mp4", "video/webm"].some((m) => window.MediaRecorder?.isTypeSupported(m)))
-    return ($("st").textContent = "Browser ini tidak bisa merekam video. Coba Chrome.");
-  if (src && media.some(Boolean)) {
-    busy = true; $("play").disabled = $("make").disabled = true;
-    for (let t = 0; t < END; t += 0.1) {
-      $("st").textContent = `Menganalisis gerakan ${Math.round((t / END) * 100)}%…`;
-      await seek(src, t); draw(t);
-    }
-    busy = false; $("play").disabled = $("make").disabled = false;
-  }
-  run(true);
-};
-
-// init
-buildCanvasPreset();
-draw(0);
+$("versi").after(Object.assign(tombol("Jelajah template", bukaFeed), { className: "main" }));
 </script>
+<script>
+// bentuk apa pun di latar putih: sempit, trapesium, mengecil
+const kotakDulu = kotakPutih;
+function garis(titik) { // garis lurus y -> x, plus berapa persen titik yang menempel
+  const n = titik.length;
+  let sy = 0, sx = 0, yy = 0, yx = 0;
+  for (const [y, x] of titik) { sy += y; sx += x; yy += y * y; yx += y * x; }
+  const m = (n * yx - sy * sx) / (n * yy - sy * sy || 1), c = (sx - m * sy) / n;
+  return { m, c, pas: titik.filter(([y, x]) => Math.abs(m * y + c - x) < 4).length / n };
+}
+kotakPutih = () => {
+  const k = kotakDulu();
+  if (!k || k.kiri) return k;
+  const d = ctx(kecil).getImageData(0, 0, 180, 320).data, kiri = [], kanan = [];
+  const isi = (x, y) => { const i = (y * 180 + x) * 4; return Math.min(d[i], d[i + 1], d[i + 2]) < 238; };
+  const atas = (k.y - k.h / 2) * 320, tinggi = k.h * 320;
+  for (let y = Math.max(0, Math.round(atas + tinggi * 0.15)); y < Math.min(320, atas + tinggi * 0.85); y++) {
+    let a = 0, b = 179;
+    while (a < 180 && !isi(a, y)) a++;
+    while (b > a && !isi(b, y)) b--;
+    if (a < b) { kiri.push([y, a]); kanan.push([y, b + 1]); }
+  }
+  if (kiri.length < 20) return null;
+  const L = garis(kiri), R = garis(kanan);
+  if (L.pas < 0.75 || R.pas < 0.75) return null; // tepinya tidak lurus, berarti cuma foto berlatar putih
+  k.kiri = L; k.kanan = R;
+  // kalau dua tepi tidak sejajar, itu trapesium, bukan putaran
+  if (Math.abs(L.m - R.m) > 0.05) k.a = 0;
+  return k;
+};
+const drawDulu = draw, komposit = mk(360, 640);
+draw = (t) => {
+  drawDulu(t);
+  if (!src || !scenes.length || t < scenes[0].a - 0.2) return;
+  const k = kotakPutih();
+  if (!k || k.a) return; // yang miring sudah ditangani
+  let n = 0;
+  while (n < scenes.length - 1 && t >= (scenes[n].b + scenes[n + 1].a) / 2) n++;
+  const sc = scenes[n], el = media.slice(0, sc.first + 1).findLast(Boolean) || media.find(Boolean);
+  if (!el) return;
+  const jumlah = sc.mode === "full" ? 1 : 2, x = komposit.getContext("2d");
+  for (let i = 0; i < jumlah; i++) cover(x, el, 0, (i * 640) / jumlah, 360, 640 / jumlah, 1);
+  const w = cv.width, h = cv.height, atas = (k.y - k.h / 2) * h, tinggi = k.h * h, baris = 160;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < baris; i++) {
+    const y = atas + (i * tinggi) / baris, yk = (y / h) * 320;
+    const a = ((k.kiri.m * yk + k.kiri.c) / 180) * w, b = ((k.kanan.m * yk + k.kanan.c) / 180) * w;
+    g.drawImage(komposit, 0, (i * 640) / baris, 360, 640 / baris, a, y, Math.max(1, b - a), tinggi / baris + 1);
+  }
+};
+</script>
+<script>
+// pertahankan tulisan template: piksel terang yang tetap sama walau fotonya berganti
+let lapis = null, lapisDari = null;
+function buatLapis() {
+  const beda = [...new Map(scenes.map((s) => [s.first, s])).values()];
+  if (beda.length < 2) return null;
+  const data = beda.map((s) => ctx(s.ref).getImageData(0, 0, W, H).data);
+  const hasil = mk(W, H), x = ctx(hasil), img = x.createImageData(W, H);
+  const n = W * H, tetap = new Uint8Array(n), lum = new Float32Array(n);
+  for (let p = 0; p < n; p++) {
+    let lo = 255, hi = 0;
+    for (const d of data) {
+      const v = 0.3 * d[p * 4] + 0.59 * d[p * 4 + 1] + 0.11 * d[p * 4 + 2];
+      lo = Math.min(lo, v); hi = Math.max(hi, v);
+    }
+    lum[p] = lo;
+    tetap[p] = lo > 170 && hi - lo < 45 ? 1 : 0;
+  }
+  for (let y = 3; y < H - 3; y++) for (let px = 3; px < W - 3; px++) {
+    const p = y * W + px;
+    if (!tetap[p]) continue;
+    // huruf itu tipis: di dekatnya harus ada piksel yang jauh lebih gelap
+    if (![-3, 3, -3 * W, 3 * W].some((o) => data.every((d) => d[(p + o) * 4 + 1] < lum[p] - 50))) continue;
+    img.data.set(data[0].subarray(p * 4, p * 4 + 4), p * 4);
+  }
+  // buang bintik sendirian: tulisan selalu bergerombol
+  const salinan = img.data.slice();
+  for (let y = 3; y < H - 3; y++) for (let px = 3; px < W - 3; px++) {
+    let teman = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (salinan[((y + dy) * W + px + dx) * 4 + 3]) teman++;
+    if (teman < 8) img.data[(y * W + px) * 4 + 3] = 0;
+  }
+  x.putImageData(img, 0, 0);
+  return hasil;
+}
+const drawTanpaTeks = draw;
+draw = (t) => {
+  drawTanpaTeks(t);
+  if (!src || !scenes.length || t < scenes[0].a - 0.2 || kotakPutih()) return;
+  if (lapisDari !== scenes) { lapisDari = scenes; lapis = buatLapis(); }
+  if (lapis) g.drawImage(lapis, 0, 0, cv.width, cv.height);
+};
+</script>
+<style>
+:root{--bg:#f4f4fb;--paper:#fff;--ink:#0f0f1a;--mute:#5a5a7a;--ac:#e0185a;--ac2:#7c3aed}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0f;--paper:#15151f;--ink:#f4f4ff;--mute:#9a9ab8;--ac:#ff2d6f}}
+header{background:linear-gradient(135deg,#e0185a,#7c3aed);color:#fff;transform:none;border-radius:99px;padding:8px 16px}
+header b{color:#ffd81f}
+h1{font-stretch:72%;text-transform:uppercase}
+input[type=url],select,button,.btn{border:1.5px solid transparent;background:var(--paper)}
+button.main,a.btn,#make{background:linear-gradient(135deg,#e0185a,#7c3aed);border-color:transparent;color:#fff}
+#gaya{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+#gaya button{padding:10px 4px;font-size:.8rem;margin:0}
+#gaya button[aria-pressed=true]{background:var(--ac);color:#fff}
+</style>
+<script>
+// gaya tambahan; "Asli" tidak mengubah apa pun
+const GAYA = { Asli: "", Cinema: "contrast(1.15) saturate(.9)", Retro: "sepia(.35) contrast(1.05)", Cerah: "brightness(1.06) saturate(1.25)" };
+let gaya = "Asli";
+const baki = Object.assign(document.createElement("div"), { id: "gaya" });
+baki.append(...Object.keys(GAYA).map((nama) => {
+  const b = tombol(nama, () => {
+    gaya = nama;
+    [...baki.children].forEach((x) => x.setAttribute("aria-pressed", x === b));
+    if (src) draw(src.currentTime);
+  });
+  b.setAttribute("aria-pressed", nama === gaya);
+  return b;
+}));
+$("seek").after(baki);
+const drawTanpaGaya = draw, sementara = mk(2, 2);
+draw = (t) => {
+  drawTanpaGaya(t);
+  if (!src || !GAYA[gaya]) return;
+  if (sementara.width !== cv.width || sementara.height !== cv.height) { sementara.width = cv.width; sementara.height = cv.height; }
+  sementara.getContext("2d").drawImage(cv, 0, 0);
+  g.filter = GAYA[gaya]; g.drawImage(sementara, 0, 0); g.filter = "none";
+};
+</script>
+<script>
+// penghalus dua arah: pakai frame sebelum DAN sesudah, jadi tidak telat
+const steadyLama = steady;
+steady = (key, t, m) => {
+  const [n, k] = key.split("-").map(Number), count = scenes[n].mode === "full" ? 1 : 2;
+  const di = (j) => {
+    const nilai = [[], [], []];
+    for (let d = -2; d <= 2; d++) {
+      const a = memo.get([n, k, count, j + d].join());
+      if (!a) continue;
+      const ok = a.m.e < 0.6, v = [ok ? Math.max(1, a.m.s) : 1, ok ? a.m.x / 36 : 0, ok ? a.m.y / 64 : 0];
+      v.forEach((x, i) => nilai[i].push(x));
+    }
+    if (nilai[0].length < 3) return null;
+    // buang nilai ekstrem, lalu rata-ratakan
+    return nilai.map((v) => { v.sort((a, b) => a - b); const s = v.slice(1, -1); return s.reduce((a, b) => a + b, 0) / s.length; });
+  };
+  const i = Math.floor(t * 10), p = t * 10 - i, a = di(i), b = di(i + 1) || a;
+  if (!a) return steadyLama(key, t, m);
+  const [s, x, y] = a.map((v, j) => v + (b[j] - v) * p);
+  return { s, x, y };
+};
+
+// preview juga dianalisis dulu, supaya sama dengan hasil ekspor
+let sudahDianalisis = "";
+async function analisis() {
+  const tanda = [song?.size, END, ...scenes.map((s) => s.mode)].join();
+  if (tanda === sudahDianalisis && memo.size) return;
+  busy = true; $("play").disabled = $("make").disabled = true;
+  for (let t = 0; t < END; t += 0.1) {
+    $("st").textContent = `Menganalisis gerakan ${Math.round((t / END) * 100)}%…`;
+    await seek(src, t); draw(t);
+  }
+  sudahDianalisis = tanda;
+  busy = false; $("play").disabled = $("make").disabled = false;
+}
+for (const [id, rekam] of [["play", false], ["make", true]]) $(id).onclick = async () => {
+  if (busy) return;
+  if (rekam && !["video/mp4", "video/webm"].some((m) => window.MediaRecorder?.isTypeSupported(m)))
+    return ($("st").textContent = "Browser ini tidak bisa merekam video. Coba Chrome.");
+  if (src && media.some(Boolean)) await analisis();
+  run(rekam);
+};
+</script>
+<style>
+:root{--bg:#f6f6f4;--paper:#fff;--ink:#181816;--mute:#6b6b66;--ac:#c8371a;--garis:#d8d8d2}
+@media(prefers-color-scheme:dark){:root{--bg:#121211;--paper:#1c1c1a;--ink:#ececE6;--mute:#989890;--ac:#ff6a47;--garis:#34342f}}
+body{font:15px/1.5 system-ui,sans-serif;padding:14px 16px 100px}
+header{font:700 1rem system-ui,sans-serif;background:none;color:var(--ink);transform:none;display:block;padding:0 0 10px;border-bottom:1px solid var(--garis)}
+header b{color:var(--ac)}
+#versi{margin-top:6px}
+h1{font:700 1.5rem/1.25 system-ui,sans-serif;letter-spacing:-.01em;text-transform:none;margin:18px 0 4px}
+h1 br{display:inline}
+h2{justify-content:flex-start;flex-direction:row-reverse;justify-content:flex-end;gap:8px;font-size:.95rem;border-top:1px solid var(--garis);padding-top:14px;margin:24px 0 8px}
+h2 span{all:unset;color:var(--mute);font-weight:400}
+h2 span::after{content:"."}
+input[type=url],select,button,.btn{border:1px solid var(--garis);border-radius:8px;padding:12px;font-weight:600;box-shadow:none}
+button.main,a.btn,#make{background:var(--ac);border-color:var(--ac);color:#fff}
+@media(prefers-color-scheme:dark){button.main,a.btn,#make,#mode .adg button[aria-pressed=true]{color:#1a0904}}
+#st{border-left:0;padding-left:0;font-weight:400;color:var(--mute)}
+#bar i{background:var(--garis);color:var(--ink);border-radius:3px;font-weight:600}
+#slots label{border-radius:50%;border:1px solid var(--garis);font:600 1.3rem system-ui,sans-serif}
+.adg{border:1px solid var(--garis);border-radius:8px}
+.cmp figcaption{font:600 .8rem system-ui,sans-serif;color:var(--mute)}
+.cmp figure:first-child,.cmp figure:last-child{transform:none}
+.cmp canvas{border:1px solid var(--garis);border-radius:6px;box-shadow:none}
+#make{box-shadow:none;padding:15px}
+</style>
 </body>
 </html>
